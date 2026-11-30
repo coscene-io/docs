@@ -20,7 +20,7 @@ The User Scripts editor lives in the **Right Sidebar**:
 1. Click the right sidebar toggle in the top toolbar (or press `]`) to open the right sidebar.
 2. Select the **User Scripts** tab. Open a layout first to create or edit scripts.
 
-<!-- TODO(screenshot: SC-08): i18n/en/docusaurus-plugin-content-docs/current/viz/img/4-10-user-scripts-sidebar.png — English UI of the Right Sidebar "User Scripts" tab showing the top ScriptPicker bar (rename/delete/auto-format buttons), Monaco editor, and bottom Alerts / Logs / Timing tabs -->
+![User Scripts sidebar with a TypeScript script subscribed to /imu and debugging tabs below the editor](../img/4-10-user-scripts-sidebar.png)
 
 :::info Compatibility with legacy User Scripts panels
 If an existing saved layout still contains a legacy User Scripts panel (`NodePlayground`), it displays an **Open User Scripts in the right sidebar** button that jumps directly to the right sidebar and selects that script without modifying your layout. New layouts no longer add User Scripts from the Add Panel menu.
@@ -211,7 +211,7 @@ Use the top dropdown picker to browse grouped entries:
 - **Selected script**: Switch the `rotate()` convention in `vectors.ts` for the active script between right-hand rotation (`standard`) and legacy rotation (`legacy`).
 - **New script / Templates**: Create a blank script or start from built-in templates (`Skeleton`, `Markers`, `Multiple Inputs`, `GPS Location`).
 
-<!-- TODO(screenshot: SC-09): i18n/en/docusaurus-plugin-content-docs/current/viz/img/4-10-user-scripts-utilities.png — English UI of the top ScriptPicker dropdown showing Scripts, Utilities (built-in and extension-registered), Selected script (rotation convention toggle), and Templates groups -->
+![Open script picker showing the current script, utility files, rotation convention, and templates](../img/4-10-user-scripts-utilities.png)
 
 ### Built-in Utility Modules {#builtin-utilities}
 
@@ -261,7 +261,7 @@ A user script only executes while a panel in the current layout subscribes to it
    - **Max**: Peak single-call execution time (ms).
    - **Compile**: TypeScript compilation duration (ms).
 
-<!-- TODO(screenshot: SC-10): i18n/en/docusaurus-plugin-content-docs/current/viz/img/4-10-user-scripts-timing.png — English UI of the User Scripts bottom bar on the "Timing" tab showing calls, mean ms, max ms, and compile ms for compiled scripts -->
+![Timing tab with call count, mean and maximum execution times, and compile time for the example script](../img/4-10-user-scripts-timing.png)
 
 ### Debugging with `log()` {#using-log}
 

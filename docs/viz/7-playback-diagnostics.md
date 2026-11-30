@@ -20,13 +20,13 @@ sidebar_position: 7
 2. 勾选【显示性能分析侧栏】。
 3. 展开右侧边栏并切换到【性能分析】标签页。
 
-<!-- TODO(screenshot: SC-16): docs/viz/img/7-performance-sidebar.png — 右侧边栏「性能分析」完整界面（包含全局回放指标、话题/问题类型筛选、关键帧间隔预警阈值、单话题与单面板指标、历史问题列表及悬停时时间轴上的蓝色高亮区间） -->
+![性能分析侧栏显示全局回放指标、筛选器和 JPEG 图像面板的解码统计](./img/7-performance-sidebar.png)
 
 ### 方式二：图像面板「播放诊断」（单面板视图） {#image-panel-diagnostics}
 
 无需开启全局开关。选中任意[图像面板](./4-panel/5-image-panel.md)，在左侧边栏【面板】设置树的最底部（【自定义图层】下方）展开【播放诊断】折叠区，即可查看当前图像面板及其订阅话题的实时状态与问题明细。
 
-<!-- TODO(screenshot: SC-06): docs/viz/img/4-5-image-playback-diagnostics.png — 图像面板设置树底部「自定义图层」下方展开的「播放诊断」折叠区 -->
+![图像面板的播放诊断显示 JPEG 话题、解码等待、帧滞后和跳转统计](./img/4-5-image-playback-diagnostics.png)
 
 ## 全局回放指标 {#global-playback-metrics}
 

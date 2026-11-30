@@ -49,9 +49,9 @@ sidebar_position: 5
 
 应用筛选后，已激活条件会以标签（Chip）形式显示在侧栏搜索栏下方，支持点击编辑或单个移除。**筛选结果会同步作用于左侧边栏、时间轴轨道、键盘上下切换以及「一刻」面板**。
 
-<!-- TODO(screenshot: SC-11): docs/viz/img/5-moment-filter-menu.png — 左侧边栏「一刻」顶部的筛选按钮与角标、展开的筛选菜单（「存疑」与「按自定义字段筛选」）、筛选条件标签（Chips）及「删除全部」按钮 -->
+![一刻侧栏已启用存疑筛选，展开的菜单还提供按自定义字段筛选](./img/5-moment-filter-menu.png)
 
-<!-- TODO(screenshot: SC-12): docs/viz/img/5-moment-custom-field-filter-dialog.png — 「按自定义字段筛选」弹窗（展示多个字段条件：如枚举多选、数字区间/比较符、时间区间或文本条件） -->
+![按自定义字段筛选弹窗中同时设置枚举值和文本条件](./img/5-moment-custom-field-filter-dialog.png)
 
 ### 编辑一刻
 
@@ -83,7 +83,7 @@ sidebar_position: 5
 
 ![一刻分组与分轨设置入口](./img/1-timeline-tools.jpg)
 
-<!-- TODO(screenshot: SC-13): docs/viz/img/5-moment-tracks-and-doubtful.png — 时间轴左侧展开的一刻分组轨道列表（含折叠箭头与眼睛显隐图标）、自定义字段轨道的彩色字段值条，以及「存疑」一刻的红条与红色内边框效果 -->
+![展开的一刻分组、轨道显隐按钮和按自定义字段值着色的时间条](./img/5-moment-tracks.png)
 
 - **分组**：按项目配置顺序使用单选枚举字段构建层级，最多支持 **5 层**。未填写字段的一刻归入「未填写」组。
 - **自定义字段轨道**：将配置的字段（支持文本、数字、单选/多选枚举、时间、用户）投影为子轨道，方便横向对照同一批一刻的属性值。同一条一刻出现在多个字段轨道中不会创建重复记录。
@@ -101,7 +101,7 @@ sidebar_position: 5
 - 支持鼠标按住字幕条自由拖拽调整位置。
 - 鼠标悬停或键盘聚焦字幕条时，会显示浮动控制栏，支持增大/减小字号（`A+` / `A-`，范围 `12px–56px`）和【重置位置】。
 
-<!-- TODO(screenshot: SC-14): docs/viz/img/5-moment-subtitle-overlay.png — 开启「一刻为字幕」后画面底部的浮动字幕条，悬停展示 A- / A+ / 重置位置控制栏 -->
+![视频画面上的一刻字幕及悬停时显示的字号和重置位置按钮](./img/5-moment-subtitle-overlay.png)
 
 ### 联动调整与右键菜单 {#rolling-edit-and-context-menu}
 

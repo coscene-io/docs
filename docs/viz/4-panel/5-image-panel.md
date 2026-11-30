@@ -46,7 +46,7 @@ sidebar_position: 5
 
 在设置树最底部（【自定义图层】下方）可展开【播放诊断】折叠区，直接查看当前图像面板订阅话题的解码状态、帧滞后、Seek 延迟、B 帧与关键帧间隔检查以及历史问题明细，无需单独开启全局性能分析侧栏。详见[回放性能分析与图像流诊断](../7-playback-diagnostics.md)。
 
-<!-- TODO(screenshot: SC-06): docs/viz/img/4-5-image-playback-diagnostics.png — 图像面板左侧设置树中「自定义图层」下方展开的「播放诊断」折叠区 -->
+![图像面板的播放诊断显示 JPEG 话题、解码等待、帧滞后和跳转统计](../img/4-5-image-playback-diagnostics.png)
 
 > 其他设置详见 [3D 面板](./2-3d-panel.md)。
 
@@ -54,7 +54,7 @@ sidebar_position: 5
 
 - **实时发布频率**：图像面板左上角自动显示当前话题的发布频率（`FPS xx Hz`）。
 
-<!-- TODO(screenshot: SC-07): docs/viz/img/4-5-image-fps-and-sliders.png — 图像面板左上角实时发布频率 FPS 显示以及常规设置中的亮度/对比度滑块 -->
+![图像面板左上角显示 11.33 Hz，左侧通用设置提供亮度与对比度滑块](../img/4-5-image-fps-and-sliders.png)
 
 - **下载图片**：右键点击图片选择【下载图像】以将其导出为 PNG 文件（自动应用当前的旋转与翻转设置）。
 

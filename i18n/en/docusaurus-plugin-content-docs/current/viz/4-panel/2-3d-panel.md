@@ -58,9 +58,9 @@ The "Scene" is the overall environment in the 3D visualization interface used to
 
   ![viz-5-8-Eng](../img/viz-5-8-Eng.png)
 
-- **Selected Object Label**: Enabled by default. When you click an object or point cloud point in the 3D scene, a screen-space callout renders above the selection showing its topic, `(x, y, z)` coordinates, and intensity (if available).
+- **Selected Object Label**: Enabled by default. Click **Inspect objects** in the upper-right corner of the 3D panel, then select an object or point cloud point. A callout above the selection shows its topic, `(x, y, z)` coordinates, and intensity (if available).
 
-<!-- TODO(screenshot: SC-05): i18n/en/docusaurus-plugin-content-docs/current/viz/img/4-2-3d-selected-object-label.png — English UI of a selected 3D object or point cloud point displaying the Selected Object Label callout (topic, coordinates, optional intensity) -->
+![Selected point on /LIDAR_TOP with coordinates and intensity in the scene and point attributes in the inspector](../img/4-2-3d-selected-object-label.png)
 
 - **Ignore COLLADA `<up_axis>`**: Choose whether to ignore the `<up_axis>` tag in COLLADA models to match RViz orientation behavior.
 
@@ -100,7 +100,7 @@ The "Scene" is the overall environment in the 3D visualization interface used to
   - **Label min spacing (px)**: Minimum screen-space pixel spacing between visible frame labels to reduce clutter; `0` disables decluttering.
   - **Highlight filter**: Case-insensitive substring filter that highlights matching frame labels and keeps them visible.
 
-<!-- TODO(screenshot: SC-04): i18n/en/docusaurus-plugin-content-docs/current/viz/img/4-2-3d-label-settings.png — English UI of 3D Panel "Transforms -> Settings" expanded showing Scale invariant, Label size, Max label distance, Label min spacing, Highlight filter, and Scene "Selected object label" -->
+![Selected object label in Scene and label size, distance, spacing, and highlighting under Transforms](../img/4-2-3d-label-settings.png)
 
 - **Axis Scale**: Adjust the scale of axes.
 - **Line Width**: Set the width of parent-child transform lines.

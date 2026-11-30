@@ -46,7 +46,7 @@ Display raw and compressed images, as well as compressed videos, with 2D annotat
 
 Expand the **Playback diagnostics** collapsible section at the bottom of the Image panel settings tree (below **Custom layers**) to inspect decode status, frame age, seek latency, B-frame and keyframe-gap checks, and historical findings for this panel—without enabling the global sidebar toggle. See [Playback Performance & Image Stream Diagnostics](../7-playback-diagnostics.md).
 
-<!-- TODO(screenshot: SC-06): i18n/en/docusaurus-plugin-content-docs/current/viz/img/4-5-image-playback-diagnostics.png — English UI of the expanded "Playback diagnostics" section below "Custom layers" in Image panel settings -->
+![Playback diagnostics for a JPEG image topic, including decode wait, displayed frame age, and seek statistics](../img/4-5-image-playback-diagnostics.png)
 
 > See more settings in [3D Panel](./2-3d-panel.md).
 
@@ -54,7 +54,7 @@ Expand the **Playback diagnostics** collapsible section at the bottom of the Ima
 
 - **Live topic frequency**: The top-left corner of the Image panel displays the selected image topic's publish rate (`FPS xx Hz`).
 
-<!-- TODO(screenshot: SC-07): i18n/en/docusaurus-plugin-content-docs/current/viz/img/4-5-image-fps-and-sliders.png — English UI showing the top-left FPS topic frequency readout on the Image panel and Brightness / Contrast sliders in General settings -->
+![The Image panel shows 11.33 Hz at the top left, with Brightness and Contrast sliders in General settings](../img/4-5-image-fps-and-sliders.png)
 
 - **Download image**: Right-click the image and choose **Download image** to save the current frame as PNG (with rotation and flip applied).
 

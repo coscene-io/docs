@@ -6,7 +6,7 @@ sidebar_position: 6
 
 点击可视化界面右上角用户头像，选择【设置】即可进入【通用】选项页面，配置外观、时间戳、性能诊断、回放缓冲、实时可视化及桌面端相关参数。
 
-<!-- TODO(screenshot: SC-15): docs/viz/img/6-options-general.png — 「设置 -> 通用」弹窗完整界面，展示性能分析侧栏开关、TF 兼容模式、回放缓冲/回放磁盘缓存、渲染所有选项卡、实时可视化缓存与断连等配置项 -->
+![通用设置中的性能分析侧栏开关、TF 兼容模式、回放和实时可视化选项](./img/6-options-general.png)
 
 ## 外观与时间显示 {#appearance-and-time}
 

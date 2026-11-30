@@ -6,7 +6,7 @@ sidebar_position: 6
 
 Click your avatar in the top-right corner of the visualization interface and select **Settings → General** to configure appearance, timestamps, performance diagnostics, playback buffering, real-time visualization, and desktop-specific options.
 
-<!-- TODO(screenshot: SC-15): i18n/en/docusaurus-plugin-content-docs/current/viz/img/6-options-general.png — English UI of the Settings -> General dialog showing Show performance analysis sidebar, TF compatibility mode, playback buffer/disk cache, Render all tabs, and real-time visualization settings -->
+![General settings with the performance analysis sidebar enabled, TF compatibility, playback, and live visualization options](./img/6-options-general.png)
 
 ## Appearance and Time Display {#appearance-and-time}
 

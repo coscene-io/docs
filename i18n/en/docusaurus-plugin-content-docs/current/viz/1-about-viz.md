@@ -22,9 +22,7 @@ The basic elements of the visualization interface include the **Top Toolbar**, *
 
 The **Top Toolbar** provides navigation, data-source status, and layout controls.
 
-![viz-1-3-Eng](./img/viz-1-3-Eng.png)
-
-<!-- TODO(screenshot: SC-01): i18n/en/docusaurus-plugin-content-docs/current/viz/img/1-top-toolbar.png — Replace outdated viz-1-3-Eng.png: English UI of the current top toolbar (left: Home/Project/Record; right: shard profile selector, Layout button with inline Save/Revert, Add panel, Open in coStudio, Left/Right sidebar toggles, Help, User menu) -->
+![Top toolbar with Save, Revert, Add panel, and sidebar toggles](./img/1-top-toolbar.png)
 
 Left side:
 
@@ -95,7 +93,7 @@ Lists playback, decoding, and extension errors with a red badge count when error
 
 The **Right Sidebar** provides a scrollable tab bar with multiple tools:
 
-<!-- TODO(screenshot: SC-02): i18n/en/docusaurus-plugin-content-docs/current/viz/img/1-right-sidebar.png — English UI of the Right Sidebar tab bar showing Record Info, Variables, User Scripts, Extensions, and Performance analysis -->
+![Right sidebar tabs for Record info, Variables, User Scripts, Extensions, and Performance analysis](./img/1-right-sidebar.png)
 
 - **Record Info**: Inspect and edit record custom fields and linked device details (data platform mode).
 - **Variables**: Create and edit global layout variables used in message paths and user scripts.

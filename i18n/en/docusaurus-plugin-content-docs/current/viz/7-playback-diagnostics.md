@@ -20,13 +20,13 @@ Diagnostics are collected passively during playback and can be viewed in two pla
 2. Check **Show performance analysis sidebar**.
 3. Open the right sidebar and switch to the **Performance analysis** tab.
 
-<!-- TODO(screenshot: SC-16): i18n/en/docusaurus-plugin-content-docs/current/viz/img/7-performance-sidebar.png — English UI of the Right Sidebar "Performance analysis" tab showing global playback metrics, topic/finding filters, keyframe warning threshold, per-topic/per-panel metrics, findings list, and blue timeline range highlight on hover -->
+![Performance analysis sidebar with playback metrics, finding filters, and decode statistics for a JPEG image panel](./img/7-performance-sidebar.png)
 
 ### Option 2: Image Panel — Playback Diagnostics (Per-Panel View) {#image-panel-diagnostics}
 
 No global toggle is required. Select any [Image panel](./4-panel/5-image-panel.md) and expand the **Playback diagnostics** section at the bottom of the panel settings tree (below **Custom layers**) to inspect live status and findings scoped to that panel and image topic.
 
-<!-- TODO(screenshot: SC-06): i18n/en/docusaurus-plugin-content-docs/current/viz/img/4-5-image-playback-diagnostics.png — English UI of the collapsed/expanded "Playback diagnostics" section below "Custom layers" in Image panel settings -->
+![Playback diagnostics for a JPEG image topic, including decode wait, displayed frame age, and seek statistics](./img/4-5-image-playback-diagnostics.png)
 
 ## Global Playback Metrics {#global-playback-metrics}
 

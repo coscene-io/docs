@@ -64,8 +64,6 @@ When enabled for a project and a record's `deviceType` matches a built-in templa
 - If no `layoutId` URL parameter or recent project layout history exists, the matching recommended layout is applied automatically.
 - Recommended layouts open in read-only transient mode. Click **Save a personal copy** in the top bar to keep your edits; switching away from an edited recommended layout prompts to confirm discarding temporary changes.
 
-<!-- TODO(screenshot: SC-03): i18n/en/docusaurus-plugin-content-docs/current/viz/img/3-recommended-layout.png — English UI of the Layout drawer showing the Recommended layouts category, blue unsaved-changes dot, and top-bar Save / Revert or Save a personal copy button -->
-
 ### Special Playback Modes {#special-modes}
 
 - **Shared manifest links**: Load the shared layout in read-only mode; the top bar hides the layout drawer and displays a **Reset layout** button instead.
@@ -91,6 +89,8 @@ The system remembers the layout you **last used in the current project** and app
 ### Save and Revert
 
 When a layout has unsaved edits (marked by a blue dot), click **Save** or **Revert** directly in the top bar or from the row menu. Updating a project layout prompts for confirmation.
+
+![A blue dot at the right of the layout row marks unsaved changes](./img/3-layout-unsaved-changes.png)
 
 ### Rename
 

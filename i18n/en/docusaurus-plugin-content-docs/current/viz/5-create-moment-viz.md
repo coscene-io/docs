@@ -49,9 +49,9 @@ Click the filter icon at the top of the **Moment** sidebar. A badge indicates th
 
 Active filters appear as removable chips below the search bar. **Filtering applies consistently across the Moment sidebar, timeline tracks, keyboard navigation, and the Moments panel (`MomentsBar`).**
 
-<!-- TODO(screenshot: SC-11): i18n/en/docusaurus-plugin-content-docs/current/viz/img/5-moment-filter-menu.png — English UI of the Moment sidebar filter button with badge, open filter menu ("Doubtful" and "Filter by custom fields"), active filter chips, and the "Delete All" button -->
+![Moment filter menu with Doubtful selected and Filter by custom fields available](./img/5-moment-filter-menu.png)
 
-<!-- TODO(screenshot: SC-12): i18n/en/docusaurus-plugin-content-docs/current/viz/img/5-moment-custom-field-filter-dialog.png — English UI of the "Filter by custom fields" dialog showing multiple conditions (e.g., enum multi-select, number range/operator, time range, or text) -->
+![Filter by custom fields dialog with an enum value and a text condition](./img/5-moment-custom-field-filter-dialog.png)
 
 ### Editing a Moment
 
@@ -83,7 +83,7 @@ Open **More timeline tools** and select **Moment grouping and tracks** to open t
 
 ![Entry point for Moment grouping and tracks](./img/1-timeline-tools.jpg)
 
-<!-- TODO(screenshot: SC-13): i18n/en/docusaurus-plugin-content-docs/current/viz/img/5-moment-tracks-and-doubtful.png — English UI of expanded Moment group tracks on the timeline (collapse arrows and visibility eye icons), color-coded custom-field track bars, and doubtful Moments (red bar on base track, red inset border on custom-field track) -->
+![Expanded Moment groups, track visibility controls, and timeline bars colored by custom field values](./img/5-moment-tracks.png)
 
 - **Grouping**: Single-select enum fields form a hierarchy in the configured order, up to **5 levels**. Moments without a value appear in the **Not filled** group.
 - **Custom-field tracks**: Configured fields (text, number, single/multi-select enum, time, user) project onto child tracks so you can compare values across the same Moments without creating duplicate records.
@@ -101,7 +101,7 @@ Click **Enable moment subtitles** in the timeline toolbar to show a floating sub
 - Drag the overlay to reposition it anywhere inside the viewport.
 - Hover or focus the overlay to reveal controls for adjusting font size (`A-` / `A+`, `12px–56px`) and **Reset subtitle position**.
 
-<!-- TODO(screenshot: SC-14): i18n/en/docusaurus-plugin-content-docs/current/viz/img/5-moment-subtitle-overlay.png — English UI of the floating Moment subtitle overlay at the bottom of the viewport with the hover control bar (A-, A+, Reset position) visible -->
+![Moment subtitle over a video frame with font size and reset position controls visible](./img/5-moment-subtitle-overlay.png)
 
 ### Linked Adjustment and Context Menu {#rolling-edit-and-context-menu}
 

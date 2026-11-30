@@ -20,7 +20,7 @@ sidebar_position: 10
 1. 点击顶部工具栏右上角的右侧边栏开关（或按快捷键 `]`）展开右侧边栏。
 2. 切换到【用户脚本】标签页。需先打开一个布局后才能编辑脚本。
 
-<!-- TODO(screenshot: SC-08): docs/viz/img/4-10-user-scripts-sidebar.png — 右侧边栏「用户脚本」完整界面（顶部脚本选择器与重命名/删除/自动格式化按钮、代码编辑区、底部「警报 / 日志 / 耗时」标签栏） -->
+![用户脚本侧栏中订阅 /imu 的 TypeScript 脚本，以及编辑器下方的调试标签](../img/4-10-user-scripts-sidebar.png)
 
 :::info 兼容旧版「用户脚本面板」
 如果已有布局中包含早期版本添加的「用户脚本」面板，该面板会显示【在右侧栏打开用户脚本】引导按钮，点击即可直接跳转到右侧边栏并定位到对应脚本，不会修改原布局内容。新布局中不再通过「添加面板」菜单添加用户脚本面板。
@@ -211,7 +211,7 @@ export default function script(event: Input<"/imu">): Color {
 - **Selected script**：选中脚本时，可切换 `vectors.ts` 中 `rotate()` 的旋转约定（右手坐标系标准旋转 / 旧版旋转）。
 - **New script / Templates**：新建空白脚本，或从内置模板（`Skeleton`、`Markers`、`Multiple Inputs`、`GPS Location`）快速起步。
 
-<!-- TODO(screenshot: SC-09): docs/viz/img/4-10-user-scripts-utilities.png — 顶部脚本选择器下拉展开，展示 Scripts / Utilities（内置与扩展共享工具）/ Selected script（旋转约定切换）/ Templates 分组 -->
+![展开的脚本选择器列出当前脚本、共享工具、旋转约定和模板](../img/4-10-user-scripts-utilities.png)
 
 ### 内置工具模块 {#builtin-utilities}
 
@@ -263,7 +263,7 @@ import { kmh } from "./team_math.ts";
    - **最长耗时（max）**：单次调用的峰值执行时间（毫秒）。
    - **编译耗时（compile）**：脚本 TypeScript 编译耗时（毫秒）。
 
-<!-- TODO(screenshot: SC-10): docs/viz/img/4-10-user-scripts-timing.png — 用户脚本底部栏切换到「耗时（Timing）」标签页，展示已编译脚本的调用次数、平均耗时、最长耗时与编译耗时 -->
+![耗时标签显示示例脚本的调用次数、平均耗时、最长耗时与编译耗时](../img/4-10-user-scripts-timing.png)
 
 ### 使用 `log()` 调试 {#using-log}
 
