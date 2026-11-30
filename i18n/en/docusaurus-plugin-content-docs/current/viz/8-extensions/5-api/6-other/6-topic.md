@@ -47,3 +47,19 @@ optional convertibleTo: readonly string[];
 ```
 
 List any other schema names that the topic subscribers may be interested in. When subscribing to a topic, the panel can use the Subscription.convertTo option to request message auto-conversion from schemaName to one of the schemas in convertibleTo.
+
+### messageCount
+
+```typescript
+messageCount: number;
+```
+
+Total message count for this topic in the current data source.
+
+### messageFrequency
+
+```typescript
+messageFrequency: number;
+```
+
+Estimated publish frequency (Hz) for this topic.

@@ -16,7 +16,7 @@ title: 介绍
 - [TypeScript](https://github.com/foxglove/foxglove-sdk/tree/main/typescript/schemas/src/types)
 - [FlatBuffers](https://github.com/foxglove/foxglove-sdk/tree/main/schemas/flatbuffer)
 
-如果您已经编写了自定义消息，可以使用[消息转换器](/)扩展将其转换为 coScene 支持的模式。
+如果您已经编写了自定义消息，可以使用[消息转换器](../8-extensions/4-guides/2-create-message-converter.md)扩展将其转换为 coScene 支持的模式。
 
 ## Protobuf 和 JSON 架构类型
 
@@ -24,7 +24,7 @@ title: 介绍
 
 **注意：** 
 
-对于 Protobuf 数据，类型为 [`google.protobuf.Timestamp`](https://protobuf.dev/reference/protobuf/google.protobuf/#timestamp) 或 [`google.protobuf.Duration`](https://protobuf.dev/reference/protobuf/google.protobuf/#duration) 的时间值，在[用户脚本](/)、[消息转换器](/)和 coScene 的其他部分中，将以 `sec` 和 `nsec` 字段表示，而不是 `seconds` 和 `nanos`，以与其他数据格式中的时间和持续时间类型保持一致。
+对于 Protobuf 数据，类型为 [`google.protobuf.Timestamp`](https://protobuf.dev/reference/protobuf/google.protobuf/#timestamp) 或 [`google.protobuf.Duration`](https://protobuf.dev/reference/protobuf/google.protobuf/#duration) 的时间值，在[用户脚本](../4-panel/10-user-scripts.md)、[消息转换器](../8-extensions/4-guides/2-create-message-converter.md)和 coScene 的其他部分中，将以 `sec` 和 `nsec` 字段表示，而不是 `seconds` 和 `nanos`，以与其他数据格式中的时间和持续时间类型保持一致。
 
 您还可以通过[ `@foxglove/schemas` npm 包](https://www.npmjs.com/package/@foxglove/schemas)导入 JSON 模式：
 ```typescript
@@ -58,12 +58,8 @@ msg.y = 0.7
 
 将 coScene 消息架构作为 TypeScript 类型导入，以进行类型检查。
 
-在 coScene 的[用户脚本面板](/)中，您可以使用 `Message<"foxglove.[SchemaName]"> `指定所需的架构类型：
-```typescript
-sudo apt install ros-noetic-foxglove-msgs # For ROS 1
-sudo apt install ros-galactic-foxglove-msgs # For ROS 2
-```
-然后，在您的 ROS 项目中导入所需的 schemas 以开始发布数据：
+在 coScene 的[用户脚本](../4-panel/10-user-scripts.md)中，您可以使用 `Message<"foxglove.[SchemaName]">` 指定所需的架构类型：
+
 ```typescript
 import { Input, Message } from "./types";
 
@@ -84,4 +80,4 @@ import { Point2 } from "@foxglove/schemas";
 const myPoint: Point2 = { x: 1, y: 2 };
 ```
 
-在处理 JavaScript WebSocket 或 MCAP 项目，或在 coScene 的用户脚本面板中编写自定义数据转换脚本时，请导入这些类型。
+在处理 JavaScript WebSocket 或 MCAP 项目，或在 coScene 的用户脚本中编写自定义数据转换脚本时，请导入这些类型。

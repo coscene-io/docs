@@ -46,4 +46,20 @@ schema 名称是此主题上消息类型的标识符。通常这是消息 schema
 optional convertibleTo: readonly string[];
 ```
 
-列出主题订阅者可用的任何其他 schema 名称。订阅主题时，面板可以使用 Subscription.convertTo 选项请求消息自动从 schemaName 转换为 convertibleTo 中的一个 schema。 
+列出主题订阅者可用的任何其他 schema 名称。订阅主题时，面板可以使用 Subscription.convertTo 选项请求消息自动从 schemaName 转换为 convertibleTo 中的一个 schema。
+
+### messageCount
+
+```typescript
+messageCount: number;
+```
+
+当前数据源中该主题的累计消息数量。
+
+### messageFrequency
+
+```typescript
+messageFrequency: number;
+```
+
+该主题估算的发布频率（Hz）。 

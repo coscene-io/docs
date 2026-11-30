@@ -4,9 +4,9 @@ sidebar_position: 1
 
 # 扩展介绍
 
-通过自定义扩展来扩展可视化的功能，以更好地支持您团队的独特工作流程。构建定制面板，将自定义消息转换为可视化支持的架构，并为主题名称创建别名以便于可视化。
+通过自定义扩展来扩展可视化的功能，以更好地支持您团队的独特工作流程。您可以构建定制面板、将自定义消息转换为可视化支持的架构、为主题名称创建别名，或注册团队共享的用户脚本工具模块。
 
-一旦您开发并安装了扩展，您可以在应用设置中打开以显示所有可用和已安装的扩展。
+一旦您开发并安装了扩展，您可以在可视化界面的**右侧边栏【插件】面板**中查看和管理所有已安装的扩展。
 
 ## 自定义面板
 
@@ -29,13 +29,16 @@ sidebar_position: 1
 
 ### 链接和资源
 
-- 指南：创建消息转换器
-- 编写消息转换器扩展（地图面板）
-- 编写消息转换器扩展（3D 面板）
+- [指南：创建消息转换器](./4-guides/2-create-message-converter.md)
+- [编写消息转换器扩展（3D 面板）](./3-best-practices/1-using-message-converters-to-display-3d-markers-in-3d-panel.md)
 
 ## 主题别名
 
 主题别名扩展允许您将数据源中的主题别名到新主题。可视化面板可以同时订阅别名主题和原始数据源的主题。
+
+## 用户脚本共享工具 {#user-script-utilities}
+
+扩展可以通过 [`ExtensionContext.registerUserScriptUtility()`](/docs/viz/extensions/api/entry-point/extension-context#registeruserscriptutility) 向右侧边栏的[用户脚本](../4-panel/10-user-scripts.md#extension-shared-utilities)注册团队共享的 TypeScript 工具模块，让所有布局中的用户脚本直接通过相对路径导入复用。
 
 ## 编写扩展
 

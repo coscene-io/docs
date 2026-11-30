@@ -12,7 +12,7 @@ The "Plot Panel" is a tool used for plotting and displaying data trends over tim
 
 ### Data Series
 
-1. **Add a new data series**
+1. **Add and manage data series**: Inline actions on the Data Series root support **Add series**, **Enable all / Disable all**, and **Collapse all / Expand all**. Hovering a series provides **Insert down** and **Delete**, plus individual visibility toggles.
 
    ![viz-7-2-Eng](../img/viz-7-2-Eng.png)
 

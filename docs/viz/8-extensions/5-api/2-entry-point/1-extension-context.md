@@ -12,6 +12,16 @@ export function activate(extensionContext: ExtensionContext) {
 }
 ```
 
+## 属性
+
+### mode
+
+```typescript
+readonly mode: "production" | "development" | "test";
+```
+
+当前宿主运行模式。
+
 ## 方法
 
 ### registerPanel()
@@ -62,7 +72,7 @@ registerMessageConverter<Src>(args): void
 
 | 参数 | 类型                                                                                           |
 | ---- | ---------------------------------------------------------------------------------------------- |
-| args | [RegisterMessageConverterArgs](/docs/viz/extensions/api/custom-panels/extension-panel-registration)`\<Src\>` |
+| args | [RegisterMessageConverterArgs](/docs/viz/extensions/api/message-converters/register-message-converter-args)`\<Src\>` |
 
 #### 返回值
 
@@ -88,4 +98,25 @@ registerTopicAliases(aliasFunction): void
 
 #### 返回值
 
-`void` 
+`void`
+
+---
+
+### registerUserScriptUtility() {#registeruserscriptutility}
+
+```typescript
+registerUserScriptUtility(utility: { name: string; source: string }): void
+```
+
+向可视化右侧边栏的[用户脚本](../../../4-panel/10-user-scripts.md#extension-shared-utilities)注册一个共享 TypeScript 工具模块。安装扩展后，所有布局中的用户脚本均可通过相对路径（如 `import { helper } from "./my_helper.ts"` 或 `"./my_helper"`）导入该模块。
+
+#### 参数
+
+| 参数 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `utility.name` | `string` | 模块文件名，必须匹配 `^[a-zA-Z0-9_-]+\.ts$`，大小写不敏感去重，不能使用内置工具名、`generatedTypes.ts`、`index.ts` 或 `user-script-*` 前缀。 |
+| `utility.source` | `string` | 模块的 TypeScript 源代码字符串。 |
+
+#### 返回值
+
+`void`

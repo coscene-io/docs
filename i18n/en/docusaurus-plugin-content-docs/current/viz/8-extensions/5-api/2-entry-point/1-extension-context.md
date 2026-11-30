@@ -12,6 +12,16 @@ export function activate(extensionContext: ExtensionContext) {
 }
 ```
 
+## Properties
+
+### mode
+
+```typescript
+readonly mode: "production" | "development" | "test";
+```
+
+The host's current runtime mode.
+
 ## Methods
 
 ### registerPanel()
@@ -60,9 +70,9 @@ For more information, see the [Creating Message Converters](/docs/viz/extensions
 
 #### Parameters
 
-| Parameter | Type                                                                                                         |
-| --------- | ------------------------------------------------------------------------------------------------------------ |
-| args      | [RegisterMessageConverterArgs](/docs/viz/extensions/api/custom-panels/extension-panel-registration)`\<Src\>` |
+| Parameter | Type                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------- |
+| args      | [RegisterMessageConverterArgs](/docs/viz/extensions/api/message-converters/register-message-converter-args)`\<Src\>` |
 
 #### Returns
 
@@ -85,6 +95,27 @@ Your alias function runs whenever the data source topics or variables change. An
 | Parameter     | Type                                                                              |
 | ------------- | --------------------------------------------------------------------------------- |
 | aliasFunction | [TopicAliasFunction](/docs/viz/extensions/api/topic-aliases/topic-alias-function) |
+
+#### Returns
+
+`void`
+
+---
+
+### registerUserScriptUtility() {#registeruserscriptutility}
+
+```typescript
+registerUserScriptUtility(utility: { name: string; source: string }): void
+```
+
+Registers a shared TypeScript utility module for [User Scripts](../../../4-panel/10-user-scripts.md#extension-shared-utilities). Once installed, scripts in any layout can import it via a relative path (e.g., `import { helper } from "./my_helper.ts"` or `"./my_helper"`).
+
+#### Parameters
+
+| Parameter | Type | Description |
+| :--- | :--- | :--- |
+| `utility.name` | `string` | File name matching `^[a-zA-Z0-9_-]+\.ts$`, unique case-insensitively, and not colliding with built-in utilities, `generatedTypes.ts`, `index.ts`, or the `user-script-*` prefix. |
+| `utility.source` | `string` | TypeScript source code string for the module. |
 
 #### Returns
 
