@@ -6,9 +6,13 @@ sidebar_position: 7
 
 The visualization interface includes a **Performance analysis** sidebar and an inline **Playback diagnostics** section inside Image panel settings. Use them to diagnose playback stutter, frame lag, slow seeks, and H.264 / H.265 bitstream issues.
 
+<div id="settings">
+
 :::info About the former "Frame Rate Optimization" option
 The legacy bottom-right **Frame Rate Optimization** preset selector (60 / 30 / 10 fps) has been removed. Use the diagnostic tools below to identify bottlenecks. When a recording is served via a shard manifest with multiple profiles, use the top-bar profile selector to switch resolution tiers or raw data.
 :::
+
+</div>
 
 ## Opening Diagnostics {#open-diagnostics}
 

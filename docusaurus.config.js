@@ -97,7 +97,15 @@ const config = {
   organizationName: 'coScene', // Usually your GitHub org/user name.
   projectName: 'docs', // Usually your repo name.
 
-  plugins: [require.resolve('./tailwind.plugin.js')],
+  plugins: [
+    require.resolve('./tailwind.plugin.js'),
+    [
+      '@docusaurus/plugin-client-redirects',
+      {
+        redirects: [{ from: '/docs/viz/frame-rate-optimization', to: '/docs/viz/playback-diagnostics' }],
+      },
+    ],
+  ],
 
   presets: [
     [
