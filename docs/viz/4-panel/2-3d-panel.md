@@ -73,18 +73,23 @@ id: 3d-panel
 
 #### 标签比例
 
-用于调整场景中显示的标签的比例大小
+用于调整场景中显示的标签的比例大小。
 
 ![viz-5-10.png](../img/viz-5-10.png)
-<br /><br />
+
+#### 选中对象标签 {#selected-object-label}
+
+选中对象标签默认开启。先点击 3D 面板右上角的【检查对象】，再点击场景中的对象或点云点位，会在选中位置上方显示面向屏幕的标签，实时展示对象所属话题、三维坐标 `(x, y, z)` 及点云强度（如有）。
+
+![选中 /LIDAR_TOP 点云中的点后，场景显示坐标和强度，右上角列出该点的属性](../img/4-2-3d-selected-object-label.png)
 
 #### 忽略 COLLADA
 
-用于选择是否忽略 COLLADA 模型的渲染，从而加快渲染速度或避免不必要的模型显示。
+用于选择是否忽略 COLLADA 模型的 `<up_axis>` 标签，从而与 RViz 的方向解析保持一致。
 
 #### 网格上轴
 
-用于设置场景中网格的上轴方向，这会影响整个场景的坐标系方向
+用于设置加载无方向信息网格模型（STL、OBJ）时的上轴方向（`Z 向上` 或 `Y 向上`，默认为 `Z 向上`）。
 ![viz-5-11.png](../img/viz-5-11.png)
 <br /><br />
 
@@ -132,26 +137,25 @@ id: 3d-panel
 <br />
 
 - **可编辑**
-  控制是否允许编辑变换设置
-  <br />
+  控制是否允许手动编辑变换设置。
 - **标签**
-  控制是否显示标签
-  <br />
-- **标签大小**
-  调整标签的大小
-  <br />
+  控制是否在 3D 场景中显示坐标系名称标签。开启后可配置以下进阶标签选项：
+  - **固定屏幕大小（Scale invariant）**：开启后标签按像素尺寸固定显示，不随相机远近缩放；关闭时按三维世界尺度（米）缩放。
+  - **标签大小（Label size）**：调整标签尺寸（世界模式单位为米，固定屏幕大小模式单位为像素）。
+  - **标签最大距离（Max label distance）**：超出该距离（米）的坐标系标签将被自动隐藏；`0` 表示不限制距离。
+  - **标签最小间距（Label min spacing）**：用于抑制密集坐标系标签重叠的最小屏幕像素间距；`0` 表示关闭防重叠过滤。
+  - **标签高亮搜索（Highlight filter）**：输入关键字（不区分大小写）高亮匹配的坐标系名称，并使匹配标签保持可见。
+
+![场景中的选中对象标签开关，以及变换设置中的标签尺寸、距离、间距和高亮选项](../img/4-2-3d-label-settings.png)
+
 - **轴比例**
-  调整轴的比例
-  <br />
+  调整坐标轴的比例。
 - **线宽**
-  设置线条的宽度
-  <br />
+  设置父子坐标系连线的宽度。
 - **线颜色**
-  选择线条的颜色
-  <br />
+  选择父子坐标系连线的颜色。
 - **启用预加载**
-  控制是否启用预加载功能，以提升显示性能
-  <br />
+  控制是否启用变换预加载功能，以提升回放显示性能。
 
 #### 变换
 
@@ -267,21 +271,27 @@ id: 3d-panel
 
 ### URDF
 
-三维面板中的另一个常见任务是可视化 URDF 模型。在刻行平台中，如果您的数据已包含 URDF 模型，则回访时可自动加载 URDF 数据。
+三维面板中的另一个常见任务是可视化 URDF 模型。在刻行平台中，如果您的数据已包含 `/robot_description` 话题或参数，回放时会自动发现并加载 URDF 数据。
 
-若您需要指定数据之外的 URDF 来源，可以使用指定 URL，或者加载项目资源的形式。
+若需要指定数据之外的 URDF 来源，可在【自定义图层】中添加 URDF，支持以下 5 种来源：
+
+- **URL**：支持 `http(s)://`（需公开可访问或允许跨域）及 `package://`。
+- **文件路径（仅限桌面版）**：直接加载本机 URDF 文件路径。
+- **参数（Parameter）**：从数据源字符串参数读取 URDF 内容。
+- **话题（Topic）**：订阅 `std_msgs/String` / `std_msgs/msg/String` 话题获取 URDF 内容。
+- **项目通用资源**：直接选择在项目通用资源存储中上传的 URDF 文件。
+
+此外，自定义 URDF 图层还支持配置显示模式（自动 / 视觉 / 碰撞）、坐标系前缀与关节状态检查。
 
 ![URDF-options](../img/4-2-URDF-options.png)
 
 #### 指定 URL
 
-在三维面板选项中的【自定义图层】-【URDF】-【Source】选项中，选择URL，就可以指定 URDF 的连接。
-
-需要注意的是该链接必须在互联网上公开可用，否则无法加载。
+在三维面板选项中的【自定义图层】-【URDF】-【Source】选项中，选择 URL，即可指定 URDF 链接（需在互联网上公开可用或正确配置访问权限）。
 
 #### 加载项目资源
 
-您也可以使用在项目通用资源存储中已经上传的 URDF 文件， 作为该 3D 面板的 URDF 来源。
+您也可以使用在项目通用资源存储中已经上传的 URDF 文件，作为该 3D 面板的 URDF 来源。
 
 ![URDF-project-common-resource-option](../img/4-2-URDF-project-common-resource-option.png)
 ![URDF-select-files-from-project-common-resource](../img/4-2-URDF-select-files-from-project-common-resource.png)
@@ -289,42 +299,39 @@ id: 3d-panel
 
 ## 三维面板中的工具
 
-「三维面板」右侧有一排工具栏用于控制和操作三维视图，从上到下分别是【检查对象】、【切换2D / 3D 摄像头】、【测距仪】、【重新局中】和「画面缩放」。
+「三维面板」右侧有一排工具栏用于控制和操作三维视图，从上到下分别是【检查对象】、【切换 2D / 3D 摄像头】、【测距仪】、【发布工具】（仅当数据源支持发布且已设定参考系时显示，可长按切换发布点 / 目标姿态 / 姿态估计）、【重新居中】和「画面缩放」（支持实时显示 `0%–200%` 缩放比例）。
 
 ![viz-5-19.png](../img/viz-5-19.png)
 
 ### 检查对象
 
-用于显示三维场景中的物体信息
-<br />
+用于显示三维场景中的物体信息。
 
-1. 点击工具栏中的 【检查对象】按钮
-2. 点击需要查看的物体即会弹出该物体的主题等信息
-3. 点击退出按钮
+1. 点击工具栏中的【检查对象】按钮。
+2. 点击需要查看的物体即会弹出该物体的主题等信息；若在场景设置中开启了【选中对象标签】，对象上方还会同步显示屏幕坐标浮标。
+3. 点击退出按钮。
 
-### 切换2D / 3D 摄像头
+### 切换 2D / 3D 摄像头
 
-用于切换三维场景视图的显示模式
-点击工具栏中【3D】按钮便可从 2D 与 3D 视角之间切换
+用于切换三维场景视图的显示模式。
+点击工具栏中【3D】按钮（或按快捷键 `3`）即可在 2D 与 3D 视角之间切换。
 
 ### 测距仪
 
-用于测量三维场景中两点之间的距离
-<br />
+用于测量三维场景中两点之间的距离。
 
-1. 点击工具栏中的【测距仪】
-2. 在需测量的起点位置轻点一下确定起点
-3. 在测量终点位置轻点确定终点
-4. 再次点击【测距仪】便可清除当前测量的距离
+1. 点击工具栏中的【测距仪】。
+2. 在需测量的起点位置轻点一下确定起点。
+3. 在测量终点位置轻点确定终点。
+4. 再次点击【测距仪】便可清除当前测量的距离。
 
-### 重新局中 & 画面缩放
+### 重新居中 & 画面缩放
 
-用于控制三维视图的局中和缩放效果
-<br />
+用于控制三维视图的居中与缩放效果。
 
-1. 【重新局中】按钮会将画面大小调整至 100%
-2. 点击 【+】和 【-】可以放大和缩小画面
-3. 亦可通过键盘鼠标来放大和缩小画面
+1. 【重新居中】按钮会将画面视角复位至默认位置。
+2. 点击【+】和【-】可以放大和缩小画面，中间会实时显示当前缩放百分比。
+3. 亦可通过键盘（`WASD` 平移）与鼠标（左键拖拽平移、右键旋转、滚轮缩放）操控视角。
 
 ## 支持的消息类型
 
@@ -361,6 +368,7 @@ id: 3d-panel
 | **不透明度** | 仅在"颜色模式"设置为"Color map"或"BGR（打包）"时显示；设置所有单元格的 alpha 值                                                                                                                                 |
 | **最小值**   | 仅在"颜色模式"未设置为"Flat"时显示；用于规范化传入网格的"按颜色"字段值的最小值                                                                                                                                  |
 | **最大值**   | 仅在"颜色模式"未设置为"Flat"时显示；用于规范化传入网格的"按颜色"字段值的最大值                                                                                                                                  |
+| **修改高度** | 在 Z 轴方向微调网格高度偏移（范围 `-1` 至 `1`，步长 `0.01`，默认 `0`），用于避免多层网格共面闪烁                                                                                                                 |
 | **帧锁定**   | "开启"表示网格锁定到其 frame_id 指定的帧，并将随着该帧的变换变化而移动。"关闭"表示网格相对于固定帧，在首次显示后将不会移动。                                                                                    |
 
 ##### RGBA（单独字段）颜色模式
@@ -380,6 +388,7 @@ id: 3d-panel
 | **最大颜色** | 对应于最大单元格值（100）的颜色。注意，值为 100 的单元格显示为完全透明。                                                     |
 | **未知颜色** | 对应于未知单元格值（−1）的颜色                                                                                               |
 | **回退颜色** | 对应于超出 −1 到 100 范围的单元格值的颜色                                                                                    |
+| **修改高度** | 在 Z 轴方向微调网格高度偏移（范围 `-1` 至 `1`，步长 `0.01`，默认 `0`），用于避免与其他图层共面重叠                           |
 | **帧锁定**   | "开启"表示网格锁定到其 frame_id 指定的帧，并将随着该帧的变换变化而移动。"关闭"表示网格相对于固定帧，在首次显示后将不会移动。 |
 
 ### 图像
@@ -394,6 +403,7 @@ id: 3d-panel
 | ROS 2  | [sensor_msgs/msg/CompressedImage](https://github.com/ros2/common_interfaces/blob/master/sensor_msgs/msg/CompressedImage.msg) |
 | 自定义 | [foxglove.RawImage](../message-schemas/raw-image)                                                                            |
 | 自定义 | [foxglove.CompressedImage](../message-schemas/compressed-image)                                                              |
+| 自定义 | [foxglove.CompressedVideo](../message-schemas/compressed-video)                                                              |
 
 ### 激光扫描
 
@@ -437,43 +447,19 @@ id: 3d-panel
 
 **glTF (.glb)**
 
-这是首选的格式，因为它在所有支持的文件类型中具有最佳性能。
-
-二进制 glTF 文件将所有必需的资源捆绑到一个文件中，支持嵌入式网格、压缩，并使用与可视化相同的基于物理的材质系统。因此，您的模型在可视化中的显示效果应该与在其他 3D 程序中的显示效果相似。
+这是首选的格式，因为它在所有支持的文件类型中具有最佳性能。二进制 glTF 文件将所有必需的资源打包到一个文件中，支持嵌入网格、压缩以及与可视化一致的基于物理的材质系统。因此，您的模型在可视化中的显示方式应与其他 3D 程序中的显示方式保持一致。
 
 **STL (.stl)**
 
-一种简单的三角网格格式，不包含材质信息。可视化将使用标记的颜色属性来渲染 STL 模型。
+STL 文件在可视化中得到良好支持，适合在硬件制造/CAD 工具与机器人可视化之间共享模型。STL 不包含材质或网格层次结构，可视化会使用标记的颜色属性渲染 STL 模型。
 
 **COLLADA (.dae)**
 
-一种基于 XML 的格式，支持材质、纹理和动画。可视化目前仅支持 COLLADA 的几何和材质部分。
+基于 XML 的格式，支持几何体与材质，文件通常较大且无压缩。由于 RViz 默认忽略 COLLADA 的 `<up_axis>` 元数据，许多 ROS 中的 `.dae` 模型方向可能存在偏差；3D 面板在场景设置中提供【忽略 COLLADA 的 `<up_axis>`】选项以兼容 RViz 行为。
 
 **Wavefront OBJ (.obj)**
 
-一种简单的文本格式，通常与 MTL 文件一起使用来定义材质。可视化将尝试加载关联的 MTL 文件，如果找不到，将使用标记的颜色属性。
-
-**glTF (.glb)**
-
-这是首选的格式，因为它在所有支持的文件类型中具有最佳性能。二进制 glTF 文件将所有必需的资源打包到一个文件中，支持嵌入网格、压缩以及可视化中使用的相同基于物理的材质系统。因此，您的模型在可视化中的显示方式应该与其他 3D 程序中的显示方式相似。
-
-**STL (.stl)**
-
-STL 文件在可视化中得到良好支持，但缺少 glTF 的一些可视化功能。STL 的主要优势是能够在硬件制造过程和机器人可视化工具之间共享相同的文件。
-
-STL 是为 3D 打印和 CAD 应用程序设计的，不包含材质或网格层次结构。虽然它们可以用二进制编码表示，但 STL 文件通常用 ASCII 字符表示，这会导致文件更大。
-
-**COLLADA (.dae)**
-
-作为 glTF 的前身，COLLADA 具有类似的功能集。尽管如此，它确实有较大的基于 XML 的文件，没有压缩，并且有额外的处理开销。
-
-RViz 中存在一个错误，即忽略 up-axis 元数据，导致许多 .dae 文件在 ROS 环境中方向不正确。为了解决这个问题，3D 面板有一个忽略 COLLADA \<up_axis\> 设置，可以在观察 \<up-axis\> 标签或像 RViz 一样忽略它之间切换。
-
-**Wavefront OBJ (.obj)**
-
-OBJ 是一种简单的 ASCII 格式，早于所有其他支持的格式。它具有大文件大小、无材质支持、无网格层次结构、无压缩和额外的处理开销。
-
-材质支持是作为单独的 .mtl 文件添加到 OBJ 格式中的，但可视化不读取这些文件。
+简单的文本三角网格格式，无网格层次结构与压缩，可视化不读取单独的 `.mtl` 材质文件，会使用标记的颜色属性渲染。
 
 ### 路径
 
@@ -537,13 +523,18 @@ OBJ 是一种简单的 ASCII 格式，早于所有其他支持的格式。它具
 
 ### 姿态
 
-在命名坐标系中带有时间戳的姿态数据。
+在命名坐标系中带有时间戳的姿态（或姿态数组）数据。
 
-| 框架   | 模式                                                                                                                     |
-| ------ | ------------------------------------------------------------------------------------------------------------------------ |
-| ROS 1  | [geometry_msgs/PoseStamped](https://docs.ros.org/en/noetic/api/geometry_msgs/html/msg/PoseStamped.html)                  |
-| ROS 2  | [geometry_msgs/msg/PoseStamped](https://github.com/ros2/common_interfaces/blob/master/geometry_msgs/msg/PoseStamped.msg) |
-| 自定义 | [foxglove.Pose](../message-schemas/pose)                                                                                 |
+| 框架   | 模式                                                                                                                                             |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ROS 1  | [geometry_msgs/PoseStamped](https://docs.ros.org/en/noetic/api/geometry_msgs/html/msg/PoseStamped.html)                                          |
+| ROS 2  | [geometry_msgs/msg/PoseStamped](https://github.com/ros2/common_interfaces/blob/master/geometry_msgs/msg/PoseStamped.msg)                         |
+| ROS 1  | [geometry_msgs/PoseWithCovarianceStamped](https://docs.ros.org/en/noetic/api/geometry_msgs/html/msg/PoseWithCovarianceStamped.html)              |
+| ROS 2  | [geometry_msgs/msg/PoseWithCovarianceStamped](https://github.com/ros2/common_interfaces/blob/master/geometry_msgs/msg/PoseWithCovarianceStamped.msg) |
+| ROS 1  | [geometry_msgs/PoseArray](https://docs.ros.org/en/noetic/api/geometry_msgs/html/msg/PoseArray.html)                                              |
+| ROS 2  | [geometry_msgs/msg/PoseArray](https://github.com/ros2/common_interfaces/blob/master/geometry_msgs/msg/PoseArray.msg)                             |
+| 自定义 | [foxglove.PoseInFrame](../message-schemas/pose-in-frame)                                                                                         |
+| 自定义 | [foxglove.PosesInFrame](../message-schemas/poses-in-frame)                                                                                       |
 
 ### 场景实体
 
@@ -560,12 +551,15 @@ OBJ 是一种简单的 ASCII 格式，早于所有其他支持的格式。它具
 
 3D 空间中两个参考坐标系之间的变换（平移和旋转）。
 
-| 框架   | 模式                                                                                                       |
-| ------ | ---------------------------------------------------------------------------------------------------------- |
-| ROS 1  | [tf/tfMessage](https://docs.ros.org/en/noetic/api/tf2_msgs/html/msg/TFMessage.html)                        |
-| ROS 1  | [tf2_msgs/TF2Error](https://docs.ros.org/en/noetic/api/tf2_msgs/html/msg/TF2Error.html)                    |
-| ROS 2  | [tf2_msgs/msg/TFMessage](https://github.com/ros2/common_interfaces/blob/master/tf2_msgs/msg/TFMessage.msg) |
-| 自定义 | [foxglove.FrameTransform](../message-schemas/frame-transform)                                              |
+| 框架   | 模式                                                                                                                     |
+| ------ | ------------------------------------------------------------------------------------------------------------------------ |
+| ROS 1  | [tf/tfMessage](https://docs.ros.org/en/noetic/api/tf2_msgs/html/msg/TFMessage.html)                                      |
+| ROS 1  | [tf2_msgs/TFMessage](https://docs.ros.org/en/noetic/api/tf2_msgs/html/msg/TFMessage.html)                                |
+| ROS 2  | [tf2_msgs/msg/TFMessage](https://github.com/ros2/common_interfaces/blob/master/tf2_msgs/msg/TFMessage.msg)               |
+| ROS 1  | [geometry_msgs/TransformStamped](https://docs.ros.org/en/noetic/api/geometry_msgs/html/msg/TransformStamped.html)        |
+| ROS 2  | [geometry_msgs/msg/TransformStamped](https://github.com/ros2/common_interfaces/blob/master/geometry_msgs/msg/TransformStamped.msg) |
+| 自定义 | [foxglove.FrameTransform](../message-schemas/frame-transform)                                                            |
+| 自定义 | [foxglove.FrameTransforms](../message-schemas/frame-transforms)                                                          |
 
 ### Velodyne 扫描
 

@@ -24,7 +24,7 @@ Copy the required [`.proto` files](https://github.com/foxglove/foxglove-sdk/tree
 
 **Note:**
 
-For Protobuf data, time values of type [`google.protobuf.Timestamp`](https://protobuf.dev/reference/protobuf/google.protobuf/#timestamp) or [`google.protobuf.Duration`](https://protobuf.dev/reference/protobuf/google.protobuf/#duration) will be represented with `sec` and `nsec` fields instead of `seconds` and `nanos` in [User Scripts](/), [Message Converters](/), and other parts of coScene to maintain consistency with time and duration types in other data formats.
+For Protobuf data, time values of type [`google.protobuf.Timestamp`](https://protobuf.dev/reference/protobuf/google.protobuf/#timestamp) or [`google.protobuf.Duration`](https://protobuf.dev/reference/protobuf/google.protobuf/#duration) will be represented with `sec` and `nsec` fields instead of `seconds` and `nanos` in [User Scripts](../4-panel/10-user-scripts.md), [Message Converters](../8-extensions/4-guides/2-create-message-converter.md), and other parts of coScene to maintain consistency with time and duration types in other data formats.
 
 You can also import JSON schemas through the [`@foxglove/schemas` npm package](https://www.npmjs.com/package/@foxglove/schemas):
 
@@ -63,7 +63,7 @@ msg.y = 0.7
 
 Import coScene message schemas as TypeScript types for type checking.
 
-In coScene's [User Script Panel](/), you can specify the required schema type using `Message<"foxglove.[SchemaName]">`:
+In coScene's [User Scripts](../4-panel/10-user-scripts.md), you can specify the required schema type using `Message<"foxglove.[SchemaName]">`:
 
 ```typescript
 import { Input, Message } from './types';

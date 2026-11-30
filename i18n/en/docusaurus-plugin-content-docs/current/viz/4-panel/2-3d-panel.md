@@ -58,9 +58,13 @@ The "Scene" is the overall environment in the 3D visualization interface used to
 
   ![viz-5-8-Eng](../img/viz-5-8-Eng.png)
 
-- **Ignore COLLADA**: Choose whether to ignore the rendering of COLLADA models to speed up rendering or avoid unnecessary model displays.
+- **Selected Object Label**: Enabled by default. Click **Inspect objects** in the upper-right corner of the 3D panel, then select an object or point cloud point. A callout above the selection shows its topic, `(x, y, z)` coordinates, and intensity (if available).
 
-- **Mesh Up Axis**: Set the up axis direction of the grid in the scene, affecting the coordinate system direction of the entire scene.
+![Selected point on /LIDAR_TOP with coordinates and intensity in the scene and point attributes in the inspector](../img/4-2-3d-selected-object-label.png)
+
+- **Ignore COLLADA `<up_axis>`**: Choose whether to ignore the `<up_axis>` tag in COLLADA models to match RViz orientation behavior.
+
+- **Mesh Up Axis**: Set the up axis direction for mesh models without orientation metadata (STL, OBJ). Options: `Z-up` or `Y-up` (default: `Z-up`).
 
   ![viz-5-9-Eng](../img/viz-5-9-Eng.png)
 
@@ -89,12 +93,19 @@ The "Scene" is the overall environment in the 3D visualization interface used to
 #### Settings
 
 - **Editable**: Control whether to allow editing of transform settings.
-- **Labels**: Control whether to display labels.
-- **Label Size**: Adjust the size of labels.
+- **Labels**: Control whether to display coordinate-frame labels in the 3D scene. When enabled, the following options appear:
+  - **Scale invariant**: Keep labels at a constant screen pixel size regardless of camera distance; when off, labels scale in world meters.
+  - **Label size**: Label size in meters (world mode) or pixels (scale-invariant mode).
+  - **Max label distance**: Hide frame labels farther than this distance (meters); `0` disables the limit.
+  - **Label min spacing (px)**: Minimum screen-space pixel spacing between visible frame labels to reduce clutter; `0` disables decluttering.
+  - **Highlight filter**: Case-insensitive substring filter that highlights matching frame labels and keeps them visible.
+
+![Selected object label in Scene and label size, distance, spacing, and highlighting under Transforms](../img/4-2-3d-label-settings.png)
+
 - **Axis Scale**: Adjust the scale of axes.
-- **Line Width**: Set the width of lines.
-- **Line Color**: Choose the color of lines.
-- **Enable Preloading**: Control whether to enable preloading to improve display performance.
+- **Line Width**: Set the width of parent-child transform lines.
+- **Line Color**: Choose the color of transform lines.
+- **Enable Preloading**: Control whether to enable transform preloading to improve playback performance.
 
   ![viz-5-12-Eng](../img/viz-5-12-Eng.png)
 
@@ -173,21 +184,27 @@ Displays coordinate transformation information from ROSbag files and external tr
 
 ### URDF
 
-Another common task in the 3D panel is visualizing URDF models. In the coScene platform, if your data already contains URDF models, they will be automatically loaded when you revisit.
+Another common task in the 3D panel is visualizing URDF models. If your data contains a `/robot_description` topic or parameter, it is automatically discovered and loaded during playback.
 
-If you need to specify a URDF source other than the data, you can use the specified URL or load project resources.
+To specify an external URDF source, add a URDF under **Custom layers**. Five source types are supported:
+
+- **URL**: Public `http(s)://` or `package://` URL.
+- **File path (Desktop only)**: Load a local URDF file path in coStudio.
+- **Parameter**: Read URDF XML from a string parameter.
+- **Topic**: Subscribe to a `std_msgs/String` / `std_msgs/msg/String` topic.
+- **Project General Resource**: Select a URDF file uploaded to the project's common resource storage.
+
+Custom URDF layers also support display mode (`Auto` / `Visual` / `Collision`), frame prefix, and joint inspection.
 
 ![URDF-options](../img/4-2-URDF-options.png)
 
 #### Specify URL
 
-In the "Custom Layers" - "URDF" - "Source" option of the 3D panel, select URL to specify the URDF connection.
-
-It is important to note that this link must be publicly available on the internet, otherwise it cannot be loaded.
+In **Custom Layers → URDF → Source**, select **URL** and enter a publicly accessible link.
 
 #### Load Project Resources
 
-You can also use the URDF file uploaded in the project common resource storage as the URDF source for this 3D panel.
+You can also select a URDF file uploaded in the project common resource storage as the URDF source.
 
 ![URDF-project-common-resource-option](../img/4-2-URDF-project-common-resource-option.png)
 ![URDF-select-files-from-project-common-resource](../img/4-2-URDF-select-files-from-project-common-resource.png)
@@ -195,7 +212,7 @@ You can also use the URDF file uploaded in the project common resource storage a
 
 ## Tools in the 3D Panel
 
-The right side of the "3D Panel" has a toolbar for controlling and operating the 3D view. From top to bottom, the tools are **Inspect Object**, **Toggle 2D/3D Camera**, **Measuring Tool**, **Recenter**, and **Zoom**.
+The right side of the 3D Panel provides a floating toolbar: **Inspect Object**, **Toggle 2D/3D Camera** (shortcut `3`), **Measure Distance**, **Publish** (shown when the data source supports publishing and a display frame is set; long-press to switch between Pose estimate, Pose, and Point), **Recenter**, and **Zoom** (with live `0%–200%` readout).
 
 ![viz-5-19-Eng](../img/viz-5-19-Eng.png)
 
@@ -241,4 +258,19 @@ Used to control the centering and zooming effects of the 3D view.
 
    ![viz-5-25-Eng](../img/viz-5-25-Eng.png)
 
-   ***
+## Supported Message Types {#supported-message-types}
+
+To visualize a topic in the 3D Panel, its messages must conform to one of the supported schemas below:
+
+| Category | ROS 1 / ROS 2 Schemas | Foxglove / Custom Schemas |
+| :--- | :--- | :--- |
+| Camera calibration | `sensor_msgs/CameraInfo`, `sensor_msgs/msg/CameraInfo` | [foxglove.CameraCalibration](../message-schemas/camera-calibration) |
+| Grids | `nav_msgs/OccupancyGrid`, `nav_msgs/msg/OccupancyGrid` (supports **Modify height** `-1` to `1`) | [foxglove.Grid](../message-schemas/grid) (supports **Modify height** `-1` to `1`) |
+| Images & video | `sensor_msgs/Image`, `sensor_msgs/CompressedImage` (ROS 1 / ROS 2) | [foxglove.RawImage](../message-schemas/raw-image), [foxglove.CompressedImage](../message-schemas/compressed-image), [foxglove.CompressedVideo](../message-schemas/compressed-video) |
+| Laser scans | `sensor_msgs/LaserScan`, `sensor_msgs/msg/LaserScan` | [foxglove.LaserScan](../message-schemas/laser-scan) |
+| Point clouds & Velodyne | `sensor_msgs/PointCloud2`, `velodyne_msgs/VelodyneScan` (ROS 1 / ROS 2) | [foxglove.PointCloud](../message-schemas/point-cloud) |
+| Markers & polygons | `visualization_msgs/Marker`, `visualization_msgs/MarkerArray`, `geometry_msgs/PolygonStamped` (ROS 1 / ROS 2) | [foxglove.SceneEntity](../message-schemas/scene-entity), [foxglove.SceneUpdate](../message-schemas/scene-update) |
+| Poses & paths | `geometry_msgs/PoseStamped`, `geometry_msgs/PoseWithCovarianceStamped`, `geometry_msgs/PoseArray`, `nav_msgs/Path` (ROS 1 / ROS 2) | [foxglove.PoseInFrame](../message-schemas/pose-in-frame), [foxglove.PosesInFrame](../message-schemas/poses-in-frame) |
+| Transforms | `tf/tfMessage`, `tf2_msgs/TFMessage`, `geometry_msgs/TransformStamped` (ROS 1 / ROS 2) | [foxglove.FrameTransform](../message-schemas/frame-transform), [foxglove.FrameTransforms](../message-schemas/frame-transforms) |
+
+Mesh markers (`mesh_resource`) support `http(s)://`, `package://` (desktop), and `file://` (desktop) in `.glb` (recommended), `.stl`, `.dae`, and `.obj` (external `.mtl` files are not loaded) formats.

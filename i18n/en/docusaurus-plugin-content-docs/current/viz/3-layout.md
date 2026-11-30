@@ -4,101 +4,116 @@ sidebar_position: 3
 
 # Layout
 
-"Layout" is the way to arrange elements in a visual interface. It can be shared with project members, helping to present device data in an intuitive visual manner, enabling users to efficiently view and analyze various types of multimodal data.
+A **Layout** defines how panels and their configurations are arranged in the visualization interface. Layouts can be shared across project members to standardize multimodal data inspection.
 
-## Create a layout
+## Creating a Layout {#create-layout}
 
-Click on **Layout** in the upper - right corner of the visual interface to enter the layout management page. You can create a layout in the following ways: **Create blank layout**, **Copy from other project**, or **Import from file**.
+Click the layout button in the top-right corner to open the layout drawer. You can create a layout via **Create blank layout**, **Copy from project**, or **Import from file**.
 
 ![viz-8-1-Eng](./img/viz-8-1-Eng.png)
 ![viz-8-2-Eng](./img/viz-8-2-Eng.png)
 
-### Create blank layout
+### Create Blank Layout
 
-1. Fill in the new layout name, type (Personal layout or Project layout), and the optional folder for storing the layout.
+1. Enter a layout name, choose the type (**Personal layout** or **Project layout**), and optionally select a folder.
 
 ![viz-8-3-Eng](./img/viz-8-3-Eng.png)
 
-2. After confirmation, enter the new layout configuration page. You can directly select the panels you are interested in from the page, or click the "Add Panel" button in the upper - right corner to select more panels.
+2. Pick panels from the starter screen or click **Add panel** in the top-right toolbar.
 
-    ![viz-8-4-Eng](./img/viz-8-4-Eng.png)
+![viz-8-4-Eng](./img/viz-8-4-Eng.png)
 
-:::info
-🤖 If you want to use more panels in a layout, use the **Tab** panel function. Hold down Shift and click multiple panels, then select **Group by Tabs**, and you can organize them immediately without manual dragging.
+:::info Tip
+To organize many panels cleanly, use the **Tab** panel. Hold `Shift`, select multiple panels, and choose **Group in tab**. You can also enable [Render all tabs](./6-options.md#render-all-tabs) in Visualization Options for faster tab switching.
 :::
 
-3. After the configuration is completed
- - You can click the **Save** button at the top to save the layout permanently.
- - If you do not click to save the changes, they will be stored in the cache of the current browser for use in the next data visualization.
- - Click the **Revert** button, and the layout will return to its last saved state.
-   
-    ![viz-8-5-Eng](./img/viz-8-5-Eng.png)
+3. Managing changes:
+   - Click **Save** in the top layout bar or row action menu to persist your changes.
+   - Unsaved changes stay in your local working draft and are marked by a **blue dot** in the layout list. **Switching between regular personal/project layouts no longer blocks you with an unsaved-changes dialog.**
+   - Click **Revert** to discard local changes and restore the last saved state.
 
+![viz-8-5-Eng](./img/viz-8-5-Eng.png)
 
-### Copy from other project
+### Copy from Other Project
 
-By copying the layout of an existing project, you can quickly obtain a basic layout framework that meets some of your requirements. Then, you can modify and adjust it based on this framework, which greatly saves the time of layout design and improves work efficiency.
+Browse layouts from any accessible project and choose **Copy to personal** or (with project write permission) **Copy to project**. Visualization switches to the newly copied layout automatically.
 
 ![viz-8-6-Eng](./img/viz-8-6-Eng.png)
 
-### Import from file
+### Import from File
 
-You will be prompted to select a layout json file from the file system of your current computer for import.
+Select a local `.json` layout file from your computer to import.
 
 ![viz-8-7-Eng](./img/viz-8-7-Eng.png)
 
-## Layout use cases
+## Layout Types {#layout-types}
 
-### Personal layout
+### Personal Layout
 
-Only you can access your personal layout - no one else can view, load, or edit it.
+Accessible only to you. Changes sync across your signed-in devices and can be copied into a project layout for sharing. In coStudio Desktop, remote personal layouts are automatically mirrored locally for offline access.
 
-Changes to your personal layout will be synced to all your computers and can be copied as a project layout for sharing.
+### Project Layout
 
-### Project layout
+Provides standardized layouts shared across the project team (and visible to visitors on public projects). Saving, renaming, moving, and deleting project layouts depend on project role permissions; read-only users can still apply, export, or copy them to personal layouts.
 
-Project layouts provide a way for teams to organize a set of standardized layouts for common data visualization within the project.
+### Recommended Layouts {#recommended-layouts}
 
-When a project is made public, the project layouts will also be made public so that visitors can use suitable layouts when browsing the visualized data.
+When enabled for a project and a record's `deviceType` matches a built-in template, coScene automatically supplies **Recommended layouts** tailored to the recording's transport (`Default` or `H.264`):
 
-## Manage layouts
+- A **Recommended layouts** category appears in the layout drawer (updater shown as **System recommended**).
+- If no `layoutId` URL parameter or recent project layout history exists, the matching recommended layout is applied automatically.
+- Recommended layouts open in read-only transient mode. Click **Save a personal copy** in the top bar to keep your edits; switching away from an edited recommended layout prompts to confirm discarding temporary changes.
 
-You can directly browse the layout folders on the left side. They are divided into: All, Personal, and Project.
+### Special Playback Modes {#special-modes}
+
+- **Shared manifest links**: Load the shared layout in read-only mode; the top bar hides the layout drawer and displays a **Reset layout** button instead.
+- **Remote MP4 playback**: Uses a fixed single Image panel layout.
+- **Deep links**: Specify `?layoutId=...` in the URL to open a specific layout directly.
+
+## Managing Layouts {#manage-layouts}
+
+Browse layouts by **All layouts**, **Personal layout**, **Project layout**, and (when available) **Recommended layouts** in the drawer sidebar.
 
 ![viz-8-8-Eng](./img/viz-8-8-Eng.png)
 
-### Use layout
+### Use Layout
 
-In the layout management section, find the layout you want to use and click the layout name to switch to the corresponding layout.
+Click a layout in the list to switch to it.
 
 ![viz-8-9-Eng](./img/viz-8-9-Eng.png)
 
-:::info
-🤖 The system will remember the layout you last used in the current project. The next time you perform a visualization operation, it will default to using the last - used layout.
+:::info Tip
+The system remembers the layout you **last used in the current project** and applies it automatically next time.
 :::
+
+### Save and Revert
+
+When a layout has unsaved edits (marked by a blue dot), click **Save** or **Revert** directly in the top bar or from the row menu. Updating a project layout prompts for confirmation.
+
+![A blue dot at the right of the layout row marks unsaved changes](./img/3-layout-unsaved-changes.png)
 
 ### Rename
 
-Modify the name of the layout for better identification and classification.
+Change the layout name for clearer organization.
 
 ### Copy
 
-Copy the layout as a personal/current project layout.
+Copy a layout to your personal layouts or to the current project.
 
-### Move to folder
+### Move to Folder
 
-Move the layout to other folders within the current category (personal/project).
+Move a layout to another folder within its category (personal or project), with inline **Create new folder** support.
 
 ### Export
 
-Export the layout as a json file for sharing or use in other environments.
+Export a layout as a `.json` file for sharing or backup.
 
 ### Delete
 
-Delete layouts that are no longer needed to keep the layout list clean and efficient.
+Remove layouts that are no longer needed.
 
-:::info
-🤖 If you delete a project layout, users who can access this project will no longer be able to use this layout.
+:::info Tip
+Deleting a project layout removes access for all users with access to that project (admins, members, read-only members, and visitors on public projects).
 :::
 
 ---

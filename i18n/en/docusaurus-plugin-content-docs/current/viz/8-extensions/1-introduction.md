@@ -4,9 +4,9 @@ sidebar_position: 1
 
 # Extensions Introduction
 
-Extend visualization capabilities through custom extensions to better support your team's unique workflows. Build custom panels, convert custom messages into visualization-supported schemas, and create aliases for topic names to facilitate visualization.
+Extend visualization capabilities through custom extensions to better support your team's unique workflows. Build custom panels, convert custom messages into visualization-supported schemas, create topic aliases, and register shared utility modules for User Scripts.
 
-Once you develop and install extensions, you can enable them in the application settings to display all available and installed extensions.
+Once you develop and install extensions, you can view and manage all installed extensions in the **Extensions** tab of the **right sidebar**.
 
 ## Custom Panels
 
@@ -18,7 +18,7 @@ Custom panels are ideal when your visualization or interaction requirements are 
 
 ### Links and Resources
 
-- Guide: Creating Custom Panels
+- [Guide: Creating Custom Panels](./4-guides/1-create-custom-panel.md)
 - [Building Custom Panel Extensions (React)](./3-best-practices/2-custom-panel.md)
 
 ## Message Converters {#message-converters}
@@ -29,13 +29,16 @@ Message converter extensions allow you to transform messages from one schema to 
 
 ### Links and Resources
 
-- Guide: Creating Message Converters
-- Writing Message Converter Extensions (Map Panel)
-- Writing Message Converter Extensions (3D Panel)
+- [Guide: Creating Message Converters](./4-guides/2-create-message-converter.md)
+- [Writing Message Converter Extensions (3D Panel)](./3-best-practices/1-using-message-converters-to-display-3d-markers-in-3d-panel.md)
 
 ## Topic Aliases
 
 Topic alias extensions allow you to alias topics from your data source to new topics. Visualization panels can subscribe to both aliased topics and topics from the original data source.
+
+## Shared User Script Utilities {#user-script-utilities}
+
+Extensions can call [`ExtensionContext.registerUserScriptUtility()`](/docs/viz/extensions/api/entry-point/extension-context#registeruserscriptutility) to publish shared TypeScript helper modules that any layout's [User Scripts](../4-panel/10-user-scripts.md#extension-shared-utilities) can import via relative paths.
 
 ## Writing Extensions
 

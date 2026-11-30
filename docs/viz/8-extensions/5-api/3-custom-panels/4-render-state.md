@@ -148,4 +148,24 @@ optional colorScheme: "dark" | "light";
 optional appSettings: Map<string, AppSettingValue>;
 ```
 
-应用程序设置。这将只包含使用 @PanelExtensionContext.subscribeAppSettings 订阅的键/值。
+应用程序设置。这将只包含使用 `PanelExtensionContext.subscribeAppSettings` 订阅的键/值。
+
+---
+
+### services?
+
+```typescript
+optional services: readonly string[];
+```
+
+当前数据源可用的服务名称列表（仅在支持服务调用的数据源下提供）。
+
+---
+
+### extensionData?
+
+```typescript
+optional extensionData: Record<string, unknown>;
+```
+
+由宿主适配器向面板注入的额外上下文数据（需通过 `context.watch("extensionData")` 监听）。

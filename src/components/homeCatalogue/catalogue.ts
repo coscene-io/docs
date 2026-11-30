@@ -53,8 +53,8 @@ export const CATALOGUE = (locale: string) => [
       },
       { docLink: '/viz/options', title: translate({ id: 'home.catalogue.options', message: '可视化选项' }) },
       {
-        docLink: '/viz/frame-rate-optimization',
-        title: translate({ id: 'home.catalogue.frame-rate-optimization', message: '帧率优化选项' }),
+        docLink: '/viz/playback-diagnostics',
+        title: translate({ id: 'home.catalogue.playback-diagnostics', message: '回放性能分析与图像流诊断' }),
       },
       ...(locale === 'zh'
         ? [

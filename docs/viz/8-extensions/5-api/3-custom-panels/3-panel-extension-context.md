@@ -97,6 +97,10 @@ React 的 `setState` 和 `root.render()` 会调度更新，它们返回时不代
 
 ### subscribeMessageRange()?
 
+:::note 内部 / 实验性说明
+当前公开的 `PanelExtensionContext` 尚未将 `subscribeMessageRange` 暴露给外部扩展，仅内置面板使用内部扩展接口。外部扩展请使用 `context.subscribe()` 配合 `watch("currentFrame")` 或 `preload: true`。
+:::
+
 ```
 optional subscribeMessageRange: (args) => () => void;
 ```
@@ -351,45 +355,42 @@ optional seekPlayback(time): void
 
 ### subscribe()
 
-```
-subscribe(topic, options): () => void
+```typescript
+subscribe(subscriptions: Subscription[]): void
 ```
 
-使用 `context.subscribe` 订阅主题以接收消息。返回一个取消订阅函数，当不再需要消息时调用该函数。
+使用 `context.subscribe` 订阅一组话题以接收消息。每次调用都会以传入的订阅列表替换当前面板的活动订阅；要取消全部订阅，请调用 `context.unsubscribeAll()` 或传入空数组 `[]`。
 
-```
-const unsubscribe = context.subscribe("/my_topic", {
-  preload: true,
-});
+```typescript
+context.subscribe([{ topic: "/my_topic", preload: true }]);
 
-// 稍后取消订阅
-unsubscribe();
+// 稍后取消全部订阅
+context.unsubscribeAll();
 ```
+
+> 兼容旧签名 `subscribe(topics: string[]): void`（已弃用，内部按 `preload: true` 处理）。
 
 #### 参数
 
-| 参数    | 类型                                                                               | 描述                                                                 |
-| ------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| topic   | string                                                                             | 要订阅的主题名称。                                                   |
-| options | [SubscribeOptions](../3-custom-panels/17-subscription.md) \| undefined | 订阅选项。有关详细信息，请参阅 [SubscribeOptions](../3-custom-panels/17-subscription.md)。 |
+| 参数 | 类型 | 描述 |
+| --- | --- | --- |
+| subscriptions | [Subscription](../3-custom-panels/17-subscription.md)\[\] | 订阅配置数组。有关字段说明请参阅 [Subscription](../3-custom-panels/17-subscription.md)。 |
 
 #### 返回
 
-`Function`
-
-一个函数，调用时将取消订阅主题。
+`void`
 
 ---
 
 ### unsubscribeAll()
 
-```
+```typescript
 unsubscribeAll(): void
 ```
 
 取消订阅所有主题。
 
-```
+```typescript
 context.unsubscribeAll();
 ```
 
@@ -401,24 +402,25 @@ context.unsubscribeAll();
 
 ### subscribeAppSettings()
 
-```
-subscribeAppSettings(): () => void
+```typescript
+subscribeAppSettings(settings: string[]): void
 ```
 
-使用 `context.subscribeAppSettings` 订阅应用程序设置更新。返回一个取消订阅函数，当不再需要设置更新时调用该函数。
+使用 `context.subscribeAppSettings` 订阅指定键名的应用程序设置更新，更新后的值会出现在 `RenderState.appSettings` 中（需同时调用 `context.watch("appSettings")`）。
 
+```typescript
+context.subscribeAppSettings(["timezone", "time.format"]);
 ```
-const unsubscribe = context.subscribeAppSettings();
 
-// 稍后取消订阅
-unsubscribe();
-```
+#### 参数
+
+| 参数 | 类型 | 描述 |
+| --- | --- | --- |
+| settings | `string[]` | 需要订阅的应用设置键名数组。 |
 
 #### 返回
 
-`Function`
-
-一个函数，调用时将取消订阅应用程序设置更新。
+`void`
 
 ---
 

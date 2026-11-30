@@ -2,117 +2,123 @@
 sidebar_position: 10
 ---
 
-# User Scripts panel
+# User Scripts
 
-User scripts are custom in-app scripts (written in TypeScript) that transform messages. A user script can transform both playback and range-loaded. The result is output to a new topic.
+User Scripts let you write custom TypeScript directly in the visualization interface to transform messages from input topics and publish the results to a new virtual topic. Scripts run on both playback data and range-loaded data, making them ideal for quick data transformation and debugging.
 
-- Playback data – Messages streaming frame-by-frame into Foxglove; e.g. data for the [Raw Messages](./9-raw-messages.md) or [3D panel](./2-3d-panel.md)
-- Range-loaded data – Messages for the entire data range being played back; e.g. data for the [Plot](./4-plot-panel.md) or State Transitions panels
+- **Playback data**: Messages streaming frame-by-frame into panels such as [Raw Messages](./9-raw-messages.md) or the [3D panel](./2-3d-panel.md).
+- **Range-loaded data**: Full-range messages loaded for panels such as [Plot](./4-plot-panel.md) or State Transitions. When transforming range-loaded data, the runtime maintains two separate instances of the script—one for the full range and one for the current playback frame—each receiving messages in log time order.
 
-When transforming range-loaded data, Foxglove creates two instances of the running user script – one handles the full data range, while the other handles just the current playback frame of messages. Each instance of the user script receives the messages in log time order.
+:::tip Tip
+User scripts are stored in and scoped to the current layout. To transform messages consistently across layouts or use third-party npm packages, use a [message converter extension](../8-extensions/1-introduction.md#message-converters).
+:::
 
-> **Tip**
->
-> User scripts are local to a layout. Use a [message converter](../8-extensions/1-introduction.md#message-converters) to transform messages in a way that will apply to all layouts.
+## Opening the User Scripts Editor {#open-editor}
 
-## Getting started
-User Scripts are written in TypeScript.
+The User Scripts editor lives in the **Right Sidebar**:
 
-> **Info**
->
-> TypeScript is a superset of JavaScript, so you can Google syntactic questions (e.g. how to manipulate arrays, or access object properties) using JavaScript terms, and semantic questions (e.g. how to make an object property optional) using TypeScript terms.
+1. Click the right sidebar toggle in the top toolbar (or press `]`) to open the right sidebar.
+2. Select the **User Scripts** tab. Open a layout first to create or edit scripts.
 
-### Writing your first script
-Every script must declare 3 exports:
+![User Scripts sidebar with a TypeScript script subscribed to /imu and debugging tabs below the editor](../img/4-10-user-scripts-sidebar.png)
 
-- `inputs` – An array of input topics to transform
-- `output` – Name of the transformed output topic
-- `script` – A function that takes messages from input topics, transforms them, and then publishes messages on the output topic; must be the [default export](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/export#description)
+:::info Compatibility with legacy User Scripts panels
+If an existing saved layout still contains a legacy User Scripts panel (`NodePlayground`), it displays an **Open User Scripts in the right sidebar** button that jumps directly to the right sidebar and selects that script without modifying your layout. New layouts no longer add User Scripts from the Add Panel menu.
+:::
 
-Here is a basic script that echoes its input on a new output topic, `/coscene_script/echo`:
+## Getting Started {#getting-started}
+
+User Scripts are written in TypeScript (compiled with target `ES2022` and `strict: true`).
+
+### Writing Your First Script {#write-first-script}
+
+Every script must declare three exports:
+
+- `inputs`: An array of input topic names to transform.
+- `output`: Name of the transformed output topic (must be non-empty, unique across scripts in the layout, and not collide with an existing data-source topic; one script cannot consume another script's output).
+- `script`: A function that processes incoming messages and returns the output message; must be the [default export](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/export#description).
+
+When you select **New script** in the top picker, the editor generates the following boilerplate (output topics conventionally use the `/studio_script/` prefix):
 
 ```typescript
 import { Input, Message } from "./types";
 
+type Output = {
+  hello: string;
+};
+
+export const inputs = ["/input/topic"];
+export const output = "/studio_script/output_topic";
+
+export default function script(event: Input<"/input/topic">): Output {
+  return {
+    hello: "world!",
+  };
+}
+```
+
+The following example echoes `/rosout` logs to `/studio_script/echo`:
+
+```typescript
+import { Input, Message } from "./types";
 
 export const inputs = ["/rosout"];
-export const output = "/coscene_script/echo";
-
+export const output = "/studio_script/echo";
 
 export default function script(event: Input<"/rosout">): Message<"rosgraph_msgs/Log"> {
   return event.message;
 }
 ```
 
-If you open a recording with a `/rosout` topic, you can now inspect the `/studio_script/echo` topic in the [Raw Messages panel](./9-raw-messages.md).
+When your recording includes `/rosout`, you can inspect `/studio_script/echo` in the [Raw Messages panel](./9-raw-messages.md).
 
-When you create a new script, you’ll be presented with some boilerplate:
+Key rules:
 
-```typescript
-import { Input, Message } from "./types";
+- `./types` exports `Input<T>` and `Message<T>`, backed by type definitions dynamically generated from the loaded data source.
+- The `event` argument (`{ topic, receiveTime, message }`) is read-only. Do not mutate it.
+- You can define a custom object output type or return a well-known type such as `Message<"visualization_msgs/MarkerArray">` or a schema from `@foxglove/schemas` so built-in panels recognize the canonical schema name.
+- The return type must be an object or interface (optionally unioned with `undefined`, e.g. `Output | undefined`). General unions, intersections, tuples, `Array<T>` (use `T[]`), classes, functions, literal types, and mapped types (`Record<K, V>`) are not supported as return types.
+- To suppress a TypeScript check while drafting, place `// @ts-expect-error` on the line above the statement.
 
-type Output = { hello: string };
+### Using Multiple Input Topics {#multiple-inputs}
 
-export const inputs = ["/input/topic"];
-export const output = "/studio_script/output_topic";
-
-export default function script(event: Input<"/input/topic">): Output {
-  return { hello: "world!" };
-}
-```
-
-You’ll notice a few things:
-
-- The `Input` and `Message` types are imported from the `./types` module, which provides helper types for your Input events and messages
-- The `Output` type has some default properties that the `script` function's output must adhere to
-
-`Input` is a generic type, meaning that it takes a parameter in order to be used. It is left empty on purpose as you'll need to populate it with the name of your input topic, e.g. `Input<"/rosout">`.
-
-> **Note**
->
-> The input event is read-only. Do not modify the event object.
-
-As for the `Output` type, you can either manually type out your output with the properties you care about (i.e. what is available in the boilerplate) or use one of the dynamically generated types from the `Message` type imported above. For instance, if you want to publish an array of markers, you can return the type `Message<"visualization_msgs/MarkerArray">`.
-
-It's not always obvious how message properties affect the visualized output – strictly typing your scripts helps you debug issues at compile time rather than at runtime. With that said, you can disable Typescript checks when working on a rough draft of your script by adding `// @ts-expect-error` on the line above the one you want to ignore.
-
-### Using multiple input topics
-In some cases, you will want to define multiple input topics:
+Use a union type to accept messages from multiple input topics and branch on `event.topic`:
 
 ```typescript
-import { Input, Message } from "./types";
+import { Input } from "./types";
 
 export const inputs = ["/rosout", "/tf"];
-export const output = "/coscene_script/echo";
+export const output = "/studio_script/echo";
 
 export default function script(event: Input<"/rosout"> | Input<"/tf">): { data: number[] } {
   if (event.topic === "/rosout") {
-    // read event.message fields expected for /rosout messages
+    // Handle /rosout messages via event.message
   } else {
-    // read event.message fields expected for /tf messages
+    // Handle /tf messages via event.message
   }
 
   return { data: [] };
 }
 ```
 
-This snippet uses union types to assert that the message in the `script` function can take either a `/rosout` or `/tf` topic. Use an if/else clause to differentiate between incoming topics' schema names when manipulating messages.
-
-To combine messages from multiple topics, create a variable in your script's global scope to reference every time your `script` function is invoked. Check timestamps to make sure you are not publishing out-of-sync data.
+To combine messages across topics, store state in module scope and check `event.receiveTime` so you do not publish out-of-sync values:
 
 ```typescript
 import { Input, Message, Time } from "./types";
 
 export const inputs = ["/rosout", "/tf"];
-export const output = "/coscene_script/echo";
+export const output = "/studio_script/combined";
 
 let lastReceiveTime: Time = { sec: 0, nsec: 0 };
-const myScope: { tf?: Message<"tf2_msgs/TFMessage">; rosout?: Message<"rosgraph_msgs/Log"> } = {};
+const latest: {
+  tf?: Message<"tf2_msgs/TFMessage">;
+  rosout?: Message<"rosgraph_msgs/Log">;
+} = {};
 
 export default function script(
   event: Input<"/rosout"> | Input<"/tf">,
 ): { data: number[] } | undefined {
-  const { receiveTime } = message;
+  const { receiveTime } = event;
   let inSync = true;
 
   if (receiveTime.sec !== lastReceiveTime.sec || receiveTime.nsec !== lastReceiveTime.nsec) {
@@ -120,148 +126,176 @@ export default function script(
     inSync = false;
   }
 
-  if (message.topic === "/rosout") {
-    myScope.rosout = event.message;
+  if (event.topic === "/rosout") {
+    latest.rosout = event.message;
   } else {
-    myScope.tf = event.message;
+    latest.tf = event.message;
   }
 
-  if (!inSync) {
+  if (inSync) {
     return { data: [] };
   }
+  return undefined;
 }
 ```
 
-### Using global variables
-The `script` function will receive all of the variables as an object every time it is called. Each time a new message is received, the `script` function will be re-run with the latest variable values:
+### Using Global Variables {#global-variables}
 
-> **Note**
->
-> Global variables are read-only on user-scripts. Do not modify the globalVars parameter.
+Declare `type GlobalVariables = { ... }` (or an `interface` with the same name) and add it as the second parameter of `script` to read layout variables. Whenever a new message arrives or a variable changes, the script runs with the latest values.
+
+:::note Note
+`globalVars` is read-only. Do not modify it inside your script.
+:::
 
 ```typescript
-import { Input, Message } from "./types";
+import { Input } from "./types";
 
-type Output = {};
-type GlobalVariables = { someNumericaVar: number };
+type Output = { matched: boolean };
+type GlobalVariables = { targetId: number };
 
-export const inputs = [];
-export const output = "/coscene_script/";
+export const inputs = ["/foo_marker"];
+export const output = "/studio_script/filtered_marker";
 
-export default function script(event: Input<"/foo_marker">, globalVars: GlobalVariables): Output {
-  if (event.message.id === globalVars.someNumericaVar) {
-    // Message's id matches $someNumericaVar
-  }
-
-  return { data: [] };
+export default function script(
+  event: Input<"/foo_marker">,
+  globalVars: GlobalVariables,
+): Output {
+  return {
+    matched: event.message.id === globalVars.targetId,
+  };
 }
 ```
 
-### Debugging
-User scripts are not executed unless the output topic is being used somewhere within your layout.
+### Skipping Output {#skipping-output}
 
-To debug your script, first add a Raw Messages panel subscribing to the output topic to your layout. From there, you can either inspect the incoming topic directly, or invoke `log(someValue)` throughout the user script to print values to the Logs section at the bottom of the panel.
-
-The only value you cannot `log()` is one that is, or contains, a function definition. You can also log multiple values at once, e.g. `log(someValue, anotherValue, yetAnotherValue)`.
-
-The following log statements will not produce any errors:
-
-```typescript
-const addNums = (a: number, b: number): number => a + b;
-log(50, "ABC", null, undefined, { abc: 2, def: false });
-log(1 + 2, addNums(1, 2));
-```
-
-But these containing function definitions will:
-
-```typescript
-log(() => {});
-log(addNums);
-log({ subtractNums: (a: number, b: number): number => a - b });
-```
-
-Invoking `log()` outside your `script` function will invoke it once, when your script is registered. Invoking `log()` inside your `script` function will log that value every time your `script` function is called.
-
-> **Tip**
-> 
-> For topics publishing at a high rate, using `log()` can slow down the user script.
->
-> Because a Plot panel will invoke the user script across all messages in the rendered time-range, `log()` output is not shown when plotting the output of a user script. In this case, use a Raw Messages panel to view the output message instead.
-
-### Skipping output
-Do an early (or late) `return` in your function body when you don't want to publish. For example, let's say you only wanted to publish messages when a constant in the input is not 3:
+Include `| undefined` in the return type and return early without a value when you want to skip publishing a message:
 
 ```typescript
 import { Input } from "./types";
 
 export const inputs = ["/state"];
-export const output = "/coscene_script/manual_metrics";
+export const output = "/studio_script/manual_metrics";
 
 export default function script(event: Input<"/state">): { metrics: number } | undefined {
   if (event.message.constant === 3) {
-    // Do not publish any message
     return;
   }
   return {
-    // Your data here
+    metrics: event.message.value,
   };
 }
 ```
 
-In Typescript, if you return without a value, it will implicitly return `undefined`. Note the union return type for the `script` function – we've indicated to Typescript that this function can return `undefined`.
+### Using `@foxglove/schemas` {#foxglove-schemas}
 
-### Using @foxglove/schemas
-Import and use types from the [@foxglove/schemas](https://github.com/foxglove/foxglove-sdk) package in user scripts:
+Import standard visualization schemas directly from [`@foxglove/schemas`](https://github.com/foxglove/foxglove-sdk):
 
 ```typescript
-import { Input } from "./types";
 import { Color } from "@foxglove/schemas";
+import { Input } from "./types";
 
 export const inputs = ["/imu"];
-export const output = "/s_script/json_data";
+export const output = "/studio_script/color_status";
 
 export default function script(event: Input<"/imu">): Color {
-  return {
-    r: 1,
-    g: 1,
-    b: 1,
-    a: 1,
-  };
+  return { r: 1, g: 1, b: 1, a: 1 };
 }
 ```
 
-## Utilities and templates
-The sidebar's "Utilities" tab includes functions that can be imported for use in any script (e.g. `import { compare } from "./time.ts"`). The `types.ts` utility file is generated from the currently loaded data source, and contains type definitions for all found schemas.
+## Templates and Shared Utilities {#utilities-and-templates}
 
-We currently do not allow importing 3rd-party packages, but let us know if there are packages that would be useful to you!
+Use the top dropdown picker to browse grouped entries:
 
-The Templates tab includes boilerplate for writing common scripts, like one that publishes a `MarkerArray`. If you have any other use cases that would work well as a template, please let us know.
+- **Scripts**: All user scripts in the current layout.
+- **Utilities**: Read-only helper modules that any script can import via relative paths (with or without `.ts`, e.g. `import { compare } from "./time"` or `import { compare } from "./time.ts"`). Select a module or use Go to Definition in the editor to inspect its source.
+- **Selected script**: Switch the `rotate()` convention in `vectors.ts` for the active script between right-hand rotation (`standard`) and legacy rotation (`legacy`).
+- **New script / Templates**: Create a blank script or start from built-in templates (`Skeleton`, `Markers`, `Multiple Inputs`, `GPS Location`).
 
-## Settings
+![Open script picker showing the current script, utility files, rotation convention, and templates](../img/4-10-user-scripts-utilities.png)
 
-| General |   |
-| --- | --- |
-| Auto-format on save | Auto-format the code in your script on save |
+### Built-in Utility Modules {#builtin-utilities}
 
-## Controls and shortcuts
-Press `Cmd` + `s` to save script changes.
+| Module | Highlights |
+| :--- | :--- |
+| `types.ts` | Provides `Input<T>`, `Message<T>`, and common geometry/time types (`Time`, `Pose`, `Quaternion`, `Transform`, `RGBA`, etc.). |
+| `generatedTypes.ts` | Dynamically generated schema and topic type maps for the active data source. |
+| `time.ts` | Timestamp helpers: `areSame`, `compare`, `subtractTimes`. |
+| `quaternions.ts` | Quaternion ↔ Euler angle (degrees) conversion: `quaternionToEuler`, `eulerToQuaternion`. |
+| `vectors.ts` | Vector math and quaternion rotation: `dot`, `cross`, `rotate` (`rotateVector` / `rotateLegacy`), `scalarMultiply`, `vectorAddition`. |
+| `readers.ts` | Binary field readers for all 8 numeric types (`Int8` through `Float64`) with little- and big-endian support (`getReader(datatype, offset, byteOrder)`). |
+| `pointClouds.ts` | `sensor_msgs/PointCloud2` parsing and range-view helpers: `readPoints` (honors `is_bigendian`), `norm`, `setRayDistance`, `convertToRangeView`. |
+| `markers.ts` | Helpers for constructing ROS 3D/2D markers: `buildRosMarker`, `buildImageMarker`, `MarkerTypes`. |
 
-## TypeScript Resources
+### Sharing Custom Utilities via Extensions {#extension-shared-utilities}
 
-- [Basic Types](https://www.typescriptlang.org/docs/handbook/2/basic-types.html)
-- [Gitbook](https://basarat.gitbook.io/typescript/getting-started/why-typescript)
+Teams can distribute reusable TypeScript utilities across layouts using an extension. Call [`ExtensionContext.registerUserScriptUtility()`](../8-extensions/5-api/2-entry-point/1-extension-context.md#registeruserscriptutility) inside `activate`:
 
-## When to use a user script or a topic converter extension
-User scripts and [topic converter extensions](../8-extensions/1-introduction.md#message-converters) have similar capabilities, but there are key differences in how they are authored, shared, and how they support third-party packages.
+```typescript
+import { ExtensionContext } from "@coscene/extension";
 
-|   | User scripts | Topic converters |
-| --- | --- | --- |
-| Data transformation | ✅ | ✅ |
-| Create new topics | ✅ | ✅ |
-| Edit directly | ✅ | ❌ |
-| Scoped to a layout | ✅ | ❌ |
-| Reusable across layouts | ❌ | ✅ |
-| Shareable with your team | ❌ | ✅ |
-| Written in your IDE | ❌ | ✅ |
-| Part of your codebase | ❌ | ✅ |
-| Use third-party packages | ❌ | ✅ |
+export function activate(extensionContext: ExtensionContext): void {
+  extensionContext.registerUserScriptUtility({
+    name: "team_math.ts",
+    source: `export function kmh(mps: number): number { return mps * 3.6; }`,
+  });
+}
+```
+
+Once installed, the module appears under **Utilities** and can be imported from any user script:
+
+```typescript
+import { kmh } from "./team_math.ts";
+```
+
+Naming rules: `name` must match `^[a-zA-Z0-9_-]+\.ts$`, be unique case-insensitively across installed extensions, and avoid reserved names (the built-in utilities, `generatedTypes.ts`, `index.ts`, and any `user-script-*` prefix).
+
+## Debugging, Logs, and Timing {#debugging-and-timing}
+
+A user script only executes while a panel in the current layout subscribes to its output topic. The collapsible bottom bar provides three tabs:
+
+1. **Alerts**: Displays TypeScript compilation diagnostics, runtime errors, and warnings with line/column locations.
+2. **Logs**: Displays values printed via `log(...)` with expandable object trees, plus **Copy all logs** and **Clear logs** actions.
+3. **Timing**: Shows live execution metrics for all compiled scripts in the current data source to help identify slow scripts:
+   - **Calls**: Total number of script invocations.
+   - **Mean**: Mean execution time per invocation (ms).
+   - **Max**: Peak single-call execution time (ms).
+   - **Compile**: TypeScript compilation duration (ms).
+
+![Timing tab with call count, mean and maximum execution times, and compile time for the example script](../img/4-10-user-scripts-timing.png)
+
+### Debugging with `log()` {#using-log}
+
+Pass one or more serializable values to `log()`. Values that are functions (or objects containing functions) throw an error:
+
+```typescript
+const add = (a: number, b: number): number => a + b;
+log(50, "ABC", null, undefined, { abc: 2, def: false }); // Valid
+log(1 + 2, add(1, 2)); // Valid
+
+log(() => {}); // Error: functions cannot be logged
+log({ fn: add }); // Error: object contains a function
+```
+
+Calling `log()` at top level runs once when the script registers; calling it inside `script` logs on every invocation.
+
+:::tip Performance tip
+Excessive `log()` calls on high-frequency topics slow down script execution. In addition, `log()` output is not displayed when a Plot panel runs a script over a range; subscribe to the output topic in a [Raw Messages panel](./9-raw-messages.md) to inspect output and check the **Timing** tab for overhead.
+:::
+
+## Controls and Shortcuts {#controls-and-shortcuts}
+
+The editor toolbar includes **Rename**, **Delete**, and **Auto-format on save** (enabled by default).
+
+- **Save & format**: Press `Cmd + S` (macOS) or `Ctrl + S` (Windows / Linux) to format (when auto-format is enabled) and save. Clicking **Save** in the bottom bar saves the script and clears its logs.
+- **Auto-save & draft recovery**: Pending edits auto-save when switching scripts or closing the right sidebar. Switching layouts preserves unsaved drafts and restores them when you switch back.
+
+## User Scripts vs. Message Converter Extensions {#comparison}
+
+| Capability | User Scripts | Message Converter Extensions |
+| :--- | :---: | :---: |
+| Transform data & create new topics | ✅ | ✅ |
+| Edit in-app & inspect live timing | ✅ | ❌ |
+| Scoped to a single layout | ✅ | ❌ |
+| Reusable across layouts & shareable with team | ❌ (utilities can be shared via extensions) | ✅ |
+| Authored in your IDE & version-controlled | ❌ | ✅ |
+| Use third-party npm packages | ❌ | ✅ |

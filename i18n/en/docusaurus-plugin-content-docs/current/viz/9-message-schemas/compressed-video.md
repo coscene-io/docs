@@ -21,7 +21,7 @@ The origin of the frame is the optical center of the camera. +x points to the ri
 
 ### `data`
 
-For packet-based video codecs, this data must begin and end on packet boundaries (no partial packets), and must contain enough video packets to decode exactly one image (key frame or incremental frame). Note: Foxglove does not support video streams that contain B-frames because they require lookahead.
+For packet-based video codecs, this data must begin and end on packet boundaries (no partial packets), and must contain enough video packets to decode exactly one image (key frame or incremental frame). Note: coScene does not recommend video streams containing B-frames, as they require lookahead and degrade seeking/real-time decoding (use [Playback Performance & Image Stream Diagnostics](../7-playback-diagnostics.md) to detect B-frames).
 
 Specifically, the requirements for different `format` values are as follows:
 
@@ -31,7 +31,7 @@ Specifically, the requirements for different `format` values are as follows:
   - Each message containing a key frame (IDR) must also include the SPS NAL unit
 
 - `h265`
-  - Use Annex A formatted data
+  - Data using Annex B format
   - Each CompressedVideo message should contain enough NAL units to decode exactly one video frame
   - Each message containing a key frame (IRAP) must also include relevant VPS/SPS/PPS NAL units
 

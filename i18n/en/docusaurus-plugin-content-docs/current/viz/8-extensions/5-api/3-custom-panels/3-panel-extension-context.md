@@ -97,6 +97,10 @@ The effect registering the handler should return cleanup that sets `context.onRe
 
 ### subscribeMessageRange()?
 
+:::note Internal / Experimental Note
+`subscribeMessageRange` is not exposed on the public `PanelExtensionContext` for external extensions in the current runtime (it is used internally by built-in panels). External extensions should use `context.subscribe()` with `watch("currentFrame")` or `preload: true`.
+:::
+
 ```typescript
 optional subscribeMessageRange: (args) => () => void;
 ```
@@ -353,32 +357,29 @@ Move playback to the given time. The behavior is like the user clicking the play
 ### subscribe()
 
 ```typescript
-subscribe(topic, options): () => void
+subscribe(subscriptions: Subscription[]): void
 ```
 
-Use `context.subscribe` to subscribe to a topic to receive messages. Returns an unsubscribe function that will be called when messages are no longer needed.
+Use `context.subscribe` to subscribe to a list of topics. Each call replaces the panel's active subscriptions; call `context.unsubscribeAll()` (or pass `[]`) to clear all subscriptions.
 
 ```typescript
-const unsubscribe = context.subscribe('/my_topic', {
-  preload: true,
-});
+context.subscribe([{ topic: '/my_topic', preload: true }]);
 
 // Unsubscribe later
-unsubscribe();
+context.unsubscribeAll();
 ```
+
+> Legacy overload `subscribe(topics: string[]): void` is deprecated and treated as `preload: true`.
 
 ##### Parameters
 
-| Parameter | Type                                                                   | Description                                                                                                |
-| --------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| topic     | string                                                                 | The name of the topic to subscribe to.                                                                     |
-| options   | [SubscribeOptions](../3-custom-panels/17-subscription.md) \| undefined | Subscription options. For more information, see [SubscribeOptions](../3-custom-panels/17-subscription.md). |
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| subscriptions | [Subscription](../3-custom-panels/17-subscription.md)\[\] | Array of subscription entries. See [Subscription](../3-custom-panels/17-subscription.md) for details. |
 
 ##### Returns
 
-`Function`
-
-A function that will unsubscribe from the topic when called.
+`void`
 
 ---
 
@@ -403,23 +404,24 @@ context.unsubscribeAll();
 ### subscribeAppSettings()
 
 ```typescript
-subscribeAppSettings(): () => void
+subscribeAppSettings(settings: string[]): void
 ```
 
-Use `context.subscribeAppSettings` to subscribe to application settings updates. Returns an unsubscribe function that will be called when settings updates are no longer needed.
+Use `context.subscribeAppSettings` to subscribe to updates for the specified application setting keys. Values are delivered via `RenderState.appSettings` (remember to call `context.watch("appSettings")`).
 
 ```typescript
-const unsubscribe = context.subscribeAppSettings();
-
-// Unsubscribe later
-unsubscribe();
+context.subscribeAppSettings(['timezone', 'time.format']);
 ```
+
+##### Parameters
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| settings | `string[]` | Array of application setting keys to subscribe to. |
 
 ##### Returns
 
-`Function`
-
-A function that will unsubscribe from application settings updates when called.
+`void`
 
 ---
 

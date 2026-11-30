@@ -503,8 +503,8 @@
   "home.catalogue.create-moment-viz": {
     "message": "Moments"
   },
-  "home.catalogue.frame-rate-optimization": {
-    "message": "Frame Rate Optimization"
+  "home.catalogue.playback-diagnostics": {
+    "message": "Playback Performance & Diagnostics"
   },
   "home.catalogue.options": {
     "message": "Visualization Options"

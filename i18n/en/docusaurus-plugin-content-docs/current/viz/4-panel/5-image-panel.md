@@ -18,7 +18,9 @@ Display raw and compressed images, as well as compressed videos, with 2D annotat
 - Horizontal flip: Flip the image along the vertical axis
 - Vertical flip: Flip the image along the horizontal axis
 - Rotation: The angle of rotation of the image (0°, 90°, 180°, or 270°)
-- Color mode:
+- Brightness: Adjust image display brightness (`0–100`, default `50`)
+- Contrast: Adjust image display contrast (`0–100`, default `50`)
+- Color mode (raw images only):
   - Color mapping - A predefined color palette
   - Gradient - A smooth transition between two custom colors
 - Color mapping: Displayed only when "Color mode" is set to "Color mapping". Used to map mono16 and 16UC1 image values to colors:
@@ -40,19 +42,30 @@ Display raw and compressed images, as well as compressed videos, with 2D annotat
 
 2D image annotation markers displayed on the image.
 
-> See more settings in [3d panel](./2-3d-panel.md)
+### Playback Diagnostics {#playback-diagnostics}
+
+Expand the **Playback diagnostics** collapsible section at the bottom of the Image panel settings tree (below **Custom layers**) to inspect decode status, frame age, seek latency, B-frame and keyframe-gap checks, and historical findings for this panel—without enabling the global sidebar toggle. See [Playback Performance & Image Stream Diagnostics](../7-playback-diagnostics.md).
+
+![Playback diagnostics for a JPEG image topic, including decode wait, displayed frame age, and seek statistics](../img/4-5-image-playback-diagnostics.png)
+
+> See more settings in [3D Panel](./2-3d-panel.md).
 
 ## User Interaction
 
-Right-click on the image to download it as a PNG file format.
+- **Live topic frequency**: The top-left corner of the Image panel displays the selected image topic's publish rate (`FPS xx Hz`).
+
+![The Image panel shows 11.33 Hz at the top left, with Brightness and Contrast sliders in General settings](../img/4-5-image-fps-and-sliders.png)
+
+- **Download image**: Right-click the image and choose **Download image** to save the current frame as PNG (with rotation and flip applied).
 
 ![download-image](../img/download-image.png)
 
-Click any displayed image marker to view its details.
+- **Inspect annotations and 3D overlays**: Hover the panel to reveal the top-right inspect button, then click any 2D annotation or projected 3D object to view its details.
 
 ![image-detail](../img/image-detail.png)
 
-Scroll the mouse wheel to zoom in and out, and drag to pan. The annotations are re-rendered to keep them clear when zooming.
+- **Zoom, pan, and reset view**: Scroll to zoom around the cursor (`0.5x–50x`) and left-drag to pan. A **Reset view** button appears in the bottom-right corner whenever the view is modified. Annotations re-render sharply as you zoom.
+- **Drag-and-drop topics**: Drag an image or annotation topic directly from the **Topics** sidebar onto the Image panel to bind or enable it.
 
 ## Screen tearing and stuttering
 
@@ -108,6 +121,8 @@ To use the Image panel, your data source must provide 3D marker message types or
 
 ### `CompressedImage`
 
+Supports browser-decodable compressed image formats (`jpeg`, `png`, `webp`, `avif`, etc.). ROS `compressedDepth` is not supported.
+
 | Framework | Message Type                                                                                                             |
 | --------- | ------------------------------------------------------------------------------------------------------------------------ |
 | ROS 1     | [sensor_msgs/CompressedImage](https://docs.ros.org/en/noetic/api/sensor_msgs/html/msg/CompressedImage.html)              |
@@ -116,7 +131,7 @@ To use the Image panel, your data source must provide 3D marker message types or
 
 ### `CompressedVideo`
 
-For compressed video streams. Supported encodings include `h264`, `h265` (HEVC). Support depends on hardware and licensing, so availability may vary by platform.
+For compressed video streams. The `format` field supports lowercase `"h264"` and `"h265"` Annex B bitstreams (`"hevc"`, `vp9`, and `av1` are not supported). The player includes GOP caching, keyframe-index seek lookback, and adaptive latest-wins load shedding for smoother playback; codec availability still depends on platform hardware and licensing.
 
 | Framework | Message Type                                                                                                         |
 | --------- | -------------------------------------------------------------------------------------------------------------------- |

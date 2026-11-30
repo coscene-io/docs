@@ -148,4 +148,24 @@ The color scheme currently used throughout the application.
 optional appSettings: Map<string, AppSettingValue>;
 ```
 
-Application settings. This will only include key/values subscribed to with @PanelExtensionContext.subscribeAppSettings.
+Application settings. This will only include key/values subscribed to with `PanelExtensionContext.subscribeAppSettings`.
+
+---
+
+### services?
+
+```typescript
+optional services: readonly string[];
+```
+
+List of available service names on the active data source (when supported).
+
+---
+
+### extensionData?
+
+```typescript
+optional extensionData: Record<string, unknown>;
+```
+
+Additional host-injected context data passed to panels (watch via `context.watch("extensionData")`).
