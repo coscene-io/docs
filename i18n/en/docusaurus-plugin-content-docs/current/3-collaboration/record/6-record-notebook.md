@@ -47,10 +47,22 @@ If you enable write access to record files, edits and deletions in the mount aff
 
 ## Build a custom image {#custom-image}
 
-To keep dependencies available across restarts, extend the default image. This example installs `mcap` to parse MCAP data. Counting files alone does not require the package.
+To add Python dependencies, [extend the default image](#extend-image). To choose a CUDA version or system packages, [start from another base image](#cuda-image). Pick one approach and create a `Dockerfile` in an empty directory. Both examples target Linux x86-64.
 
-1. Copy the full default image reference from **Create Environment**. Follow [Push an image](../../image/3-push-image.md) to sign in to your organization's registry. Make sure you can pull the base image locally.
-2. Create a `Dockerfile` in an empty directory on your computer:
+### Image requirements {#image-requirements}
+
+[Jupyter K8s application images](https://jupyter-k8s.readthedocs.io/en/latest/concepts/workspaces/application-image.html) can serve any HTTP application, and the platform can override their startup commands. **Serving HTTP alone is not enough for a coScene record notebook.** coScene overrides the image's `ENTRYPOINT` and `CMD` and runs `jupyter lab` directly from `/cos/notebook`.
+
+| Check | coScene requirements |
+| --- | --- |
+| Commands and dependencies | Provide `/bin/sh` and put `seq`, `sleep`, `python` and `jupyter` on `PATH`. We recommend JupyterLab 4, Jupyter Server 2 and `ipykernel`. Do not rely on a login script to activate a virtual environment. |
+| Runtime user | The environment runs as UID 1000 and GID 100 without privilege escalation. This user needs a writable `HOME`, access to dependencies and permission to start kernels. Do not install packages as root at startup. |
+| Routing and configuration | The platform sets the listener to `0.0.0.0:8888`, the root directory to `/cos` and the instance URL prefix via `JUPYTER_BASE_URL`. Preserve the injected `JUPYTER_CONFIG_PATH` and read-only mount at `/etc/coscene/jupyter` for embedding and idle detection. Do not hard-code the URL prefix or set a separate login password. |
+| Mounts | Runtime mounts hide files at the same paths in the image. Install dependencies outside the mounts, for example in `/opt/venv`, not in `/cos/notebook` or `/cos/files`. |
+
+### Option 1: Extend the default image {#extend-image}
+
+This example installs `mcap` to parse MCAP data. You do not need it just to count files.
 
 ```dockerfile
 ARG BASE_IMAGE
@@ -59,20 +71,52 @@ RUN python -m pip install --no-cache-dir mcap==1.2.2
 RUN python -c "import ipykernel, jupyterlab, mcap"
 ```
 
-3. Replace the two variables below with your image references. Use a new tag to avoid overwriting an existing version. These commands target Linux x86-64. Push only after the local check passes.
+Copy the full default image reference from **Create Environment**. Make sure you can pull it locally. Follow [Push an image](../../image/3-push-image.md) to sign in to your organization's registry and replace both variables below.
 
 ```bash
 BASE_IMAGE='default-image-reference-from-the-form'
 IMAGE='registry.example.com/your-namespace/record-analysis:v1'
 docker build --platform linux/amd64 --build-arg BASE_IMAGE="$BASE_IMAGE" -t "$IMAGE" .
-docker run --rm --platform linux/amd64 --user 1000:100 --entrypoint /bin/sh "$IMAGE" \
-  -ec 'jupyter lab --version && python -c "import mcap; print(mcap.__version__)"'
-docker push "$IMAGE"
 ```
 
-4. On the record, click **Create Environment**. Select the new tag from your organization's images or enter the full image reference. After startup, run `import mcap` in a cell to verify the installation.
+### Option 2: Start from an NVIDIA CUDA image {#cuda-image}
 
-The platform starts JupyterLab as a non-root user (UID 1000, GID 100). Keep `/bin/sh`, `seq`, `python`, `jupyter lab` and the Python kernel available to this user. The platform supplies the startup command, so install dependencies at build time rather than relying on a custom entrypoint.
+This base image provides the CUDA runtime, not JupyterLab or PyTorch. The example creates a non-root user and puts the virtual environment on `PATH`. Check which CUDA versions your cluster driver supports with your administrator. For PyTorch, add the installation command described in [Use a GPU](#gpu) before building.
+
+```dockerfile
+FROM nvidia/cuda:12.6.3-base-ubuntu22.04
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates coreutils python3 python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+ENV PATH="/opt/venv/bin:${PATH}" HOME=/home/notebook
+RUN python3 -m venv /opt/venv \
+    && python -m pip install --no-cache-dir "jupyterlab>=4,<5" \
+       "jupyter-server>=2,<3" "ipykernel>=6" mcap==1.2.2
+
+# Install any additional Python packages before USER.
+RUN useradd --create-home --uid 1000 --gid 100 --home-dir "$HOME" notebook
+USER 1000:100
+RUN jupyter lab --version && python -c "import ipykernel, mcap"
+```
+
+Sign in to your organization's registry, replace the target reference and build with a new tag:
+
+```bash
+IMAGE='registry.example.com/your-namespace/record-analysis:cuda-v1'
+docker build --platform linux/amd64 -t "$IMAGE" .
+```
+
+### Verify and use the image {#verify-image}
+
+In the same terminal, override the entrypoint and check commands and dependencies as the platform user. This check does not require a GPU or verify CUDA availability.
+
+```bash
+docker run --rm --platform linux/amd64 --user 1000:100 --entrypoint /bin/sh "$IMAGE" \
+  -ec 'seq 1 2 >/dev/null && sleep 0 && test -w "$HOME" && jupyter lab --version && python -c "import ipykernel, jupyter_server, mcap; print(mcap.__version__)"'
+```
+
+If the check passes, run `docker push "$IMAGE"`. On the record, click **Create Environment**. Choose the new tag from your organization's images or enter a full image reference that the cluster can pull. Run `import mcap` in a cell. If the module is missing, run `import sys; print(sys.executable)` to check that the kernel uses the Python environment where you installed the package.
 
 ## Use a GPU {#gpu}
 
@@ -89,7 +133,7 @@ Check the device model and memory in a cell:
 The example shows one NVIDIA L4. Your device may differ. Requesting a GPU does not install PyTorch. To use PyTorch:
 
 1. On the [PyTorch installation page](https://pytorch.org/get-started/locally/), select Linux, Pip, Python and a CUDA version compatible with the cluster driver.
-2. Add the generated command to the Dockerfile above. Use `RUN python -m pip install`, keeping the package names and index options. Build and push a new tag, then use it to create an environment with one GPU.
+2. Add the command after the dependency installation step in your chosen Dockerfile. In the CUDA example, place it before `USER 1000:100`. Use `RUN python -m pip install`, keeping the package names and index options. Build and push a new tag, then use it to create an environment with one GPU.
 3. Run the following cell. The output `cuda:0 6` confirms that the first GPU computed the sum.
 
 ```python

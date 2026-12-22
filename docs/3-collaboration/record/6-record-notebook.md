@@ -47,10 +47,22 @@ print('MCAP files:', len(list(files.glob('*.mcap'))))
 
 ## 构建自定义镜像 {#custom-image}
 
-需要在每次启动时使用相同的依赖，可以在默认镜像上安装额外的 Python 包。以下示例安装 `mcap`，用于解析文件内容。仅统计文件数量不需要安装此包。
+只需增加 Python 依赖时，建议[扩展默认镜像](#extend-image)。需要指定 CUDA 版本或系统软件包时，可以[从其他基础镜像构建](#cuda-image)。以下两种方式任选一种，在空目录中创建 `Dockerfile`。示例面向 Linux x86-64 环境。
 
-1. 在【创建环境】中复制完整的默认镜像地址。按[推送镜像](../../image/3-push-image.md)登录组织镜像仓库，确认本机能拉取基础镜像。
-2. 在本机空目录中创建名为 `Dockerfile` 的文件：
+### 镜像兼容性要求 {#image-requirements}
+
+[Jupyter K8s 的应用镜像规范](https://jupyter-k8s.readthedocs.io/en/latest/concepts/workspaces/application-image.html)允许通过 HTTP 提供服务的应用，也允许平台覆盖容器启动命令。**在 coScene 的记录中，仅能启动 HTTP 服务并不够**。平台会替换镜像的 `ENTRYPOINT` 和 `CMD`，在 `/cos/notebook` 中直接运行 `jupyter lab`。
+
+| 检查项 | coScene 的要求 |
+| --- | --- |
+| 命令和依赖 | 提供 `/bin/sh`，确保 `seq`、`sleep`、`python`、`jupyter` 在 `PATH` 中。建议使用 JupyterLab 4、Jupyter Server 2 和 `ipykernel`。不要依赖登录脚本激活虚拟环境。 |
+| 运行身份 | 以 UID 1000、GID 100 运行，不允许提权。该用户需要可写的 `HOME`，并能读取依赖、启动内核。不要在启动时用 root 安装软件。 |
+| 路径和配置 | 平台指定监听地址 `0.0.0.0:8888`、根目录 `/cos` 和实例路径前缀 `JUPYTER_BASE_URL`。保留平台注入的 `JUPYTER_CONFIG_PATH` 和只读挂载目录 `/etc/coscene/jupyter`，以加载嵌入页面和闲置检测配置。不要写死访问路径或另设登录密码。 |
+| 挂载 | 运行时挂载会遮住镜像内同路径的内容。请把依赖安装到挂载目录之外，例如 `/opt/venv`，不要放入 `/cos/notebook` 或 `/cos/files`。 |
+
+### 方式一：扩展默认镜像 {#extend-image}
+
+以下示例安装用于解析 MCAP 文件的 `mcap` 包。仅统计文件数量不需要安装此包。
 
 ```dockerfile
 ARG BASE_IMAGE
@@ -59,20 +71,52 @@ RUN python -m pip install --no-cache-dir mcap==1.2.2
 RUN python -c "import ipykernel, jupyterlab, mcap"
 ```
 
-3. 将下面两个变量替换为实际地址。目标镜像使用新标签，避免覆盖已有版本。以下命令适用于 Linux x86-64 环境；运行检查成功后再推送。
+复制【创建环境】中完整的默认镜像地址，确认本机可以拉取。按[推送镜像](../../image/3-push-image.md)登录组织镜像仓库，将下面两个变量替换为实际地址。
 
 ```bash
 BASE_IMAGE='创建页中的完整默认镜像地址'
 IMAGE='仓库域名/组织命名空间/record-analysis:v1'
 docker build --platform linux/amd64 --build-arg BASE_IMAGE="$BASE_IMAGE" -t "$IMAGE" .
-docker run --rm --platform linux/amd64 --user 1000:100 --entrypoint /bin/sh "$IMAGE" \
-  -ec 'jupyter lab --version && python -c "import mcap; print(mcap.__version__)"'
-docker push "$IMAGE"
 ```
 
-4. 回到记录，点击【创建环境】→【从组织镜像选择】，选择刚推送的版本，或填写完整镜像地址。启动后在单元格中运行 `import mcap` 确认依赖可用。
+### 方式二：从 NVIDIA CUDA 镜像构建 {#cuda-image}
 
-平台以非 root 用户（UID 1000、GID 100）启动 JupyterLab。保留基础镜像中的 `/bin/sh`、`seq`、`python`、`jupyter lab` 和 Python 内核，确保该用户能读取依赖。平台会指定启动命令，依赖应在构建时安装，不要只放在自定义入口脚本中。
+下面的基础镜像提供 CUDA 运行库，不包含 JupyterLab 和 PyTorch。示例创建非 root 用户，并将虚拟环境加入 `PATH`。先向管理员确认集群驱动支持的 CUDA 版本。如果需要 PyTorch，请在构建前按[使用 GPU](#gpu)中的说明添加安装命令。
+
+```dockerfile
+FROM nvidia/cuda:12.6.3-base-ubuntu22.04
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates coreutils python3 python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+ENV PATH="/opt/venv/bin:${PATH}" HOME=/home/notebook
+RUN python3 -m venv /opt/venv \
+    && python -m pip install --no-cache-dir "jupyterlab>=4,<5" \
+       "jupyter-server>=2,<3" "ipykernel>=6" mcap==1.2.2
+
+# Install any additional Python packages before USER.
+RUN useradd --create-home --uid 1000 --gid 100 --home-dir "$HOME" notebook
+USER 1000:100
+RUN jupyter lab --version && python -c "import ipykernel, mcap"
+```
+
+登录组织镜像仓库，替换目标地址并使用新标签构建：
+
+```bash
+IMAGE='仓库域名/组织命名空间/record-analysis:cuda-v1'
+docker build --platform linux/amd64 -t "$IMAGE" .
+```
+
+### 验证并使用镜像 {#verify-image}
+
+在构建镜像的终端中，按平台的运行身份覆盖入口，检查命令和依赖。此检查无需 GPU，也不验证 CUDA 是否可用。
+
+```bash
+docker run --rm --platform linux/amd64 --user 1000:100 --entrypoint /bin/sh "$IMAGE" \
+  -ec 'seq 1 2 >/dev/null && sleep 0 && test -w "$HOME" && jupyter lab --version && python -c "import ipykernel, jupyter_server, mcap; print(mcap.__version__)"'
+```
+
+检查成功后执行 `docker push "$IMAGE"`。回到记录，点击【创建环境】→【从组织镜像选择】，选择刚推送的版本，或填写集群有权拉取的完整镜像地址。启动后，在单元格中运行 `import mcap`。如果提示找不到模块，请检查当前内核的 `import sys; print(sys.executable)` 输出，确认它使用安装依赖的 Python 环境。
 
 ## 使用 GPU {#gpu}
 
@@ -89,7 +133,7 @@ docker push "$IMAGE"
 示例中识别到一张 NVIDIA L4，实际型号取决于调度结果。申请 GPU 不会自动安装 PyTorch。若要使用 PyTorch：
 
 1. 在 [PyTorch 安装页](https://pytorch.org/get-started/locally/)选择 Linux、Pip、Python 和与集群驱动兼容的 CUDA 版本。
-2. 将生成的安装命令加到上面的 Dockerfile 中，使用 `RUN python -m pip install` 并保留命令中的包名和镜像源参数。构建、推送新标签，用它创建单卡环境。
+2. 将安装命令加到所选 Dockerfile 的依赖安装步骤之后；使用 CUDA 示例时，放在 `USER 1000:100` 之前，使用 `RUN python -m pip install` 并保留命令中的包名和镜像源参数。构建、推送新标签，用它创建单卡环境。
 3. 在新环境的 Notebook 中运行以下代码。输出 `cuda:0 6` 表示张量在第一张 GPU 上完成了求和。
 
 ```python
