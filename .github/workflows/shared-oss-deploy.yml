@@ -20,7 +20,7 @@ on:
 
 jobs:
   build-and-deploy:
-    runs-on: cos-m
+    runs-on: [cos-cn]
     timeout-minutes: 30
     concurrency:
       group: docs-oss-${{ inputs.environment }}
